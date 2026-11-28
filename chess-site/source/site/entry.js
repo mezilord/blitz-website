@@ -52,10 +52,15 @@ function focusCamera({ square, height, dir = [0.3, 0.2, 0.93] }) {
   ];
 }
 
+const LEGAL_CAMERA = [
+  { section: 'hero', at: 0, shot: { cam: [4.4, 4.6, 3.6], target: [2.4, 0.4, -2.9], fov: 32, sx: 0.0, dim: 0.55, dof: 0.06 } },
+  { section: 'footer', at: 'end', shot: { cam: [-4.2, 9.2, 7.2], target: [0.6, 0.0, -1.2], fov: 35, sx: 0.0, dim: 0.5, dof: 0.05 } },
+];
+
 const home = page.variant === 'home';
 loadBlitzChess({
   mode: home ? 'game' : 'still',
-  camera: home ? HOME_CAMERA : page.focus ? focusCamera(page.focus) : INNER_CAMERA,
+  camera: home ? HOME_CAMERA : page.focus ? focusCamera(page.focus) : page.variant === 'legal' ? LEGAL_CAMERA : INNER_CAMERA,
   stillPly: page.focus ? 0 : null,
   focusPiece: page.focus ? page.focus.id : null,
   sections: home ? undefined : { hero: '[data-chess-hero]', footer: 'footer' },
@@ -117,9 +122,70 @@ if (slot) {
     Cal.config.forwardQueryParams = true;
     Cal.ns['30min']('inline', {
       elementOrSelector: '#my-cal-inline-30min',
-      config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true' },
+      config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true', theme: 'light' },
       calLink: 'blitz-creative/30min',
     });
-    Cal.ns['30min']('ui', { hideEventTypeDetails: false, layout: 'month_view' });
+    // Styled to sit inside the page: warm off-white, ink selection, orange accents.
+    Cal.ns['30min']('ui', {
+      hideEventTypeDetails: false,
+      layout: 'month_view',
+      theme: 'light',
+      styles: { branding: { brandColor: '#161616' } },
+      cssVarsPerTheme: {
+        light: {
+          'cal-brand': '#161616',
+          'cal-brand-emphasis': '#E65D24',
+          'cal-brand-text': '#ffffff',
+          'cal-bg': '#faf9f6',
+          'cal-bg-emphasis': '#efece6',
+          'cal-bg-subtle': '#f4f2ee',
+          'cal-bg-muted': '#f4f2ee',
+          'cal-border': 'rgba(22,22,22,0.12)',
+          'cal-border-subtle': 'rgba(22,22,22,0.08)',
+          'cal-text': '#161616',
+          'cal-text-emphasis': '#161616',
+          'cal-text-subtle': '#66625c',
+          'cal-text-muted': '#8a857d',
+        },
+      },
+    });
   } catch (e) { /* fallback card remains */ }
+}
+
+// Header: solid on scroll, Services dropdown (hover + click + keyboard), mobile menu.
+const navEl = document.querySelector('[data-nav]');
+if (navEl) {
+  const onScroll = () => navEl.classList.toggle('scrolled', window.scrollY > 24);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  const dd = navEl.querySelector('[data-dd]');
+  const ddBtn = dd && dd.querySelector('.dd-btn');
+  let closeT = 0;
+  const setDD = (open) => { if (!dd) return; dd.toggleAttribute('data-open', open); ddBtn.setAttribute('aria-expanded', String(open)); };
+  if (dd) {
+    const hover = window.matchMedia('(hover: hover)').matches;
+    if (hover) {
+      dd.addEventListener('mouseenter', () => { clearTimeout(closeT); setDD(true); });
+      dd.addEventListener('mouseleave', () => { closeT = setTimeout(() => setDD(false), 160); });
+    }
+    ddBtn.addEventListener('click', () => setDD(!dd.hasAttribute('data-open')));
+    dd.addEventListener('focusout', (e) => { if (!dd.contains(e.relatedTarget)) setDD(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setDD(false); setMenu(false); } });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setDD(false); });
+  }
+
+  const menuBtn = navEl.querySelector('[data-menu-btn]');
+  const menu = document.getElementById('mobile-menu');
+  function setMenu(open) {
+    if (!menu) return;
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+    navEl.classList.toggle('scrolled', open || window.scrollY > 24);
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    window.addEventListener('resize', () => { if (window.innerWidth > 860) setMenu(false); });
+  }
 }

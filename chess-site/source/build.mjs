@@ -63,11 +63,48 @@ const head = (title, desc, base) => `<!DOCTYPE html>
 </head>
 <body>`;
 
-const nav = (home, base) => `
-<nav class="nav" aria-label="Primary"><div class="shell">
-  <a class="logo" href="${base}index.html" aria-label="Blitz Creative — home"><img src="${base}assets/logo.svg" alt="Blitz Creative" width="60" height="40" /></a>
-  <div class="links"><a href="${home}#services">Services</a><a href="${home}#workflow">Process</a><a href="${home}#portfolio">Work</a><a class="pill" href="#book">Book a call</a></div>
-</div></nav>`;
+const SVC_MENU = [
+  ['ai-solutions', 'AI Solutions', 'Knight'],
+  ['web-mobile-development', 'Web & Mobile Development', 'Rook'],
+  ['ux-ui-design', 'UX/UI Design', 'Bishop'],
+  ['digital-marketing', 'Digital Marketing', 'Queen'],
+  ['brand-identity', 'Brand Identity Design', 'King'],
+  ['logo-design', 'Logo Design', 'Pawn'],
+];
+const nav = (home, base, current = '') => {
+  const svc = SVC_MENU.map(([slug, name, piece]) => `<a href="${base}services/${slug}/index.html"${current === slug ? ' aria-current="page"' : ''}><span>${esc(name)}</span><small>${piece}</small></a>`).join('');
+  const link = (href, label, key) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `
+<header class="nav" data-nav><div class="shell">
+  <a class="logo" href="${home}" aria-label="Blitz Creative — home"><img src="${base}assets/logo.svg" alt="Blitz Creative" width="60" height="40" /></a>
+  <nav class="links" aria-label="Primary">
+    <div class="dd" data-dd>
+      <button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-services"${SVC_MENU.some(([sl]) => sl === current) ? ' data-current' : ''}>Services <span class="chev" aria-hidden="true"></span></button>
+      <div class="dd-panel" id="dd-services">
+        <div class="dd-grid">${svc}</div>
+        <a class="dd-all" href="${home}#services">All services overview ${arrow}</a>
+      </div>
+    </div>
+    ${link(`${base}work/index.html`, 'Work', 'work')}
+    ${link(`${home}#workflow`, 'Process', 'process')}
+    ${link(`${base}about/index.html`, 'About', 'about')}
+  </nav>
+  <div class="nav-cta">
+    <a class="pill" href="#book">Book a call</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</div>
+</header>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <div class="shell">
+    <p class="mm-label">Services</p>
+    <div class="mm-svc">${svc}</div>
+    <div class="mm-main">${link(`${base}work/index.html`, 'Work', 'work')}${link(`${home}#workflow`, 'Process', 'process')}${link(`${base}about/index.html`, 'About', 'about')}</div>
+    <a class="btn" href="#book" data-menu-close>Book a free call ${arrow}</a>
+    <a class="mail" href="mailto:hello@blitz-creative.com">hello@blitz-creative.com</a>
+  </div>
+</div>`;
+};
 
 const booking = (attrs = '') => `
 <section id="contact" class="contact"${attrs}><div class="shell"><div class="grid">
@@ -98,8 +135,8 @@ const footer = (home, attrs = '') => {
   const cols = {
     Services: [['Web & Mobile Development', sv('web-mobile-development')], ['AI Solutions', sv('ai-solutions')], ['UX/UI Design', sv('ux-ui-design')], ['Brand Identity', sv('brand-identity')], ['Logo Design', sv('logo-design')]],
     Marketing: [['Social Media', sv('digital-marketing', '#social')], ['SEO', sv('digital-marketing', '#seo')], ['Video Editing', sv('digital-marketing', '#video')], ['Google Business Profile', sv('digital-marketing', '#google-business')]],
-    Company: [['About Us', `${LIVE}/about/`], ['Our Work', `${home}#portfolio`], ['Process', `${home}#workflow`], ['Contact', '#book']],
-    Legal: [['Privacy Policy', `${LIVE}/privacy/`], ['Terms of Service', `${LIVE}/terms/`], ['Our Guarantee', `${LIVE}/guarantee/`]],
+    Company: [['About Us', `${b}about/index.html`], ['Our Work', `${b}work/index.html`], ['Process', `${home}#workflow`], ['Contact', '#book']],
+    Legal: [['Privacy Policy', `${b}privacy/index.html`], ['Terms of Service', `${b}terms/index.html`], ['Our Guarantee', `${b}guarantee/index.html`]],
   };
   const base = home.replace('index.html', '');
   return `
@@ -147,7 +184,7 @@ const card = (p, base) => `<a class="card" href="${base}work/${p.slug}/index.htm
     </a>`;
 
 const homeHtml = `${head('Blitz Creative — Design + Development Studio', 'Full-service design and development studio. Website development, AI solutions, mobile apps, UX/UI design, and digital marketing.', '')}
-${nav('index.html', '')}
+${nav('index.html', '', 'home')}
 <main>
 <section id="hero"><div class="shell"><div class="col">
   <div class="kicker">Design + Development Studio</div>
@@ -159,7 +196,7 @@ ${nav('index.html', '')}
 <section id="services" class="sec"><div class="shell">
   <div class="head"><div class="kicker">Services</div><h2>Full-service creative. <span class="soft">From concept to launch.</span></h2></div>
   <div class="list">
-    ${services.map(([t, d], i) => `<div class="row" data-chess-plies="${i * 2}-${i * 2 + 2}"><span class="n">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><a class="learn" href="services/${svcSlug[t]}/index.html">Learn more about ${esc(t)} ${arrow}</a></div>`).join('\n    ')}
+    ${services.map(([t, d], i) => `<div class="row" data-chess-plies="${i * 2}-${i * 2 + 2}"><span class="n">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><a class="learn" href="services/${svcSlug[t]}/index.html">Learn more ${arrow}</a></div>`).join('\n    ')}
   </div>
 </div></section>
 
@@ -189,10 +226,10 @@ projects.forEach((p, i) => {
   const next = projects[(i + 1) % projects.length];
   const [brief, approach] = p.intro;
   const html = `${head(`${p.title} — Blitz Creative`, p.summary, base)}
-${nav(home, base)}
+${nav(home, base, 'work')}
 <main>
 <header class="cs-hero" data-chess-hero><div class="shell"><div class="col">
-  <a class="back" href="${home}#portfolio">← All projects</a>
+  <a class="back" href="${base}work/index.html">← All projects</a>
   <div class="kicker">Case study · ${esc(p.year)}</div>
   <h1>${esc(p.title)}</h1>
   <p class="lede">${esc(p.summary)}</p>
@@ -221,7 +258,7 @@ ${nav(home, base)}
     <div><div class="kicker">Next project</div><h2>${esc(next.title)}</h2><p>${esc(next.summary)}</p><span class="more" style="margin:0">View case study ${arrow}</span></div>
     <div class="frame"><div class="media"><img src="${base}work/${next.slug}/${path.basename(next.cover)}" alt="${esc(next.title)} — website" loading="lazy" /></div></div>
   </a>
-  <a class="all" href="${home}#portfolio">View all projects ${arrow}</a>
+  <a class="all" href="${base}work/index.html">View all projects ${arrow}</a>
 </div></section>
 ${booking()}
 </main>
@@ -248,7 +285,7 @@ for (const sp of servicePages) {
   const work = sp.work ? projects.filter((p) => p.categories.includes(sp.work)).slice(0, 3) : [];
   const stats = [sp.price, sp.timeline].filter(Boolean);
   const html = `${head(`${sp.name} — Blitz Creative`, sp.metaDescription, base)}
-${nav(home, base)}
+${nav(home, base, sp.slug)}
 <main>
 <header class="sv-hero" data-chess-hero><div class="shell"><div class="col">
   <a class="back" href="${home}#services">← All services</a>
@@ -298,4 +335,99 @@ ${tail('inner', base, PIECES[sp.piece] || null)}`;
   fs.writeFileSync(path.join(DIST, 'services', sp.slug, 'index.html'), html);
 }
 
-console.log('built', projects.length, 'case studies and', servicePages.length, 'service pages →', DIST);
+// ---- one-level pages (about, work index, legal)
+const page1 = (dir, title, desc, current, body, variant = 'inner') => {
+  const base = '../';
+  const home = base + 'index.html';
+  fs.mkdirSync(path.join(DIST, dir), { recursive: true });
+  fs.writeFileSync(path.join(DIST, dir, 'index.html'), `${head(title, desc, base)}
+${nav(home, base, current)}
+<main>
+${body(base, home)}
+${booking()}
+</main>
+${footer(home)}
+${tail(variant, base)}`);
+};
+
+// /work/
+page1('work', 'Our Work — Blitz Creative', 'Brand identities, logos and websites designed and built by Blitz Creative.', 'work', (base) => `
+<header class="cs-hero idx-hero" data-chess-hero><div class="shell"><div class="col">
+  <div class="kicker">Work</div>
+  <h1>Projects we’re proud to have built.</h1>
+  <p class="lede">Websites and brands made to grow businesses.</p>
+  <div class="ctas"><a class="btn" href="#book">Book a free discovery call ${arrow}</a><a class="btn ghost" href="#projects">See the projects</a></div>
+</div></div></header>
+<section class="sec" id="projects" style="padding-top:2vh"><div class="shell">
+  <div class="work">
+    ${projects.map((p) => card(p, base)).join('\n    ')}
+  </div>
+</div></section>`);
+
+// /about/
+const beliefs = [
+  ['Strategy before pixels', 'We start every project by understanding your business, your customers and what success looks like. Design and code come after the plan.'],
+  ['Speed without shortcuts', 'We work in short rounds and show progress early, so projects move fast without skipping the testing and care that make them last.'],
+  ['Everything works together', 'Your logo, website, social channels and tools should feel like one brand. We design each piece with the others in mind.'],
+];
+page1('about', 'About — Blitz Creative', 'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain. Websites, apps, brands and AI tools built to help you grow.', 'about', (base) => `
+<header class="cs-hero" data-chess-hero><div class="shell"><div class="col">
+  <div class="kicker">About Blitz Creative</div>
+  <h1>Fast moves. Long‑term thinking.</h1>
+  <p class="lede">Blitz Creative is a design and development studio working with businesses in Canada and Bahrain. We build websites, apps, brands and AI tools that help our clients grow.</p>
+  <div class="ctas"><a class="btn" href="#book">Book a free call ${arrow}</a><a class="btn ghost" href="${base}work/index.html">See our work</a></div>
+</div></div></header>
+<section class="sec" style="padding-top:4vh"><div class="shell">
+  <div class="split">
+    <div><div class="kicker">The name</div><h2>Why “Blitz”</h2></div>
+    <div class="prose">
+      <p><strong>In chess, blitz is the fast format: a few minutes on the clock for the whole game.</strong> You can’t win it on speed alone. You win by knowing what you want three moves from now, then moving quickly and with confidence.</p>
+      <p>That’s how we work. We plan carefully, decide quickly and keep your project moving, so you get to launch sooner without cutting corners.</p>
+    </div>
+  </div>
+</div></section>
+<section class="sec" style="padding-top:4vh"><div class="shell">
+  <div class="head"><div class="kicker">How we work</div><h2>Three principles, <span class="soft">every project.</span></h2></div>
+  <div class="incl incl-3">
+    ${beliefs.map(([t, d]) => `<article><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('\n    ')}
+  </div>
+</div></section>
+<section class="sec" style="padding-top:4vh"><div class="shell">
+  <div class="split">
+    <div><div class="kicker">Where we work</div><h2>Two home bases, <span class="soft">clients anywhere.</span></h2></div>
+    <div class="places">
+      <div><h3>Canada</h3><p>Based in Ontario, working with businesses like Prime Phones, a device buyback service across the Greater Toronto Area and Canada.</p></div>
+      <div><h3>Bahrain</h3><p>Working with brands like the Bahrain Jazz Fest and Black Stripe Burgers, and with clients across the Gulf.</p></div>
+      <p class="soft-note">We also work remotely with clients anywhere else.</p>
+    </div>
+  </div>
+</div></section>
+<section class="sec" style="padding-top:4vh"><div class="shell">
+  <div class="lists">
+    <div><div class="kicker">Some of our clients</div><ul class="index">${projects.map((p) => `<li><a href="${base}work/${p.slug}/index.html"><span>${esc(p.title)}</span><small>${esc(p.services[0])}</small></a></li>`).join('')}</ul></div>
+    <div><div class="kicker">What we do</div><ul class="index">${servicePages.map((o) => `<li><a href="${base}services/${o.slug}/index.html"><span>${esc(o.name)}</span><small>${esc(o.piece)}</small></a></li>`).join('')}</ul></div>
+  </div>
+</div></section>`);
+
+// legal pages
+const legal = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/legal.json'), 'utf8'));
+for (const key of ['privacy', 'terms', 'guarantee']) {
+  const L = legal[key];
+  page1(key, `${L.title} — Blitz Creative`, L.desc, key, () => `
+<article class="legal" data-chess-hero><div class="shell">
+  <div class="legal-grid">
+    <aside class="legal-side">
+      <div class="kicker">Legal</div>
+      <h1>${esc(L.title)}</h1>
+      <p class="small" style="margin-top:14px">${esc(L.updated.replace('Last updated', 'Last updated '))}</p>
+      <nav class="toc" aria-label="On this page">${L.sections.map((sec, i) => `<a href="#s${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(sec.h)}</a>`).join('')}</nav>
+    </aside>
+    <div class="legal-body">
+      <div class="legal-intro">${L.intro}</div>
+      ${L.sections.map((sec, i) => `<section id="s${i + 1}"><h2><span>${String(i + 1).padStart(2, '0')}</span>${esc(sec.h)}</h2><div class="prose">${sec.html}</div></section>`).join('\n      ')}
+    </div>
+  </div>
+</div></article>`, 'legal');
+}
+
+console.log('built', projects.length, 'case studies,', servicePages.length, 'service pages, about, work index and 3 legal pages →', DIST);

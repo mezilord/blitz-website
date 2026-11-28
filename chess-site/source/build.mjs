@@ -43,6 +43,10 @@ for (const p of projects) {
   for (const f of fs.readdirSync(src)) fs.copyFileSync(path.join(src, f), path.join(dst, f));
 }
 
+// cache-busting: asset URLs carry a content hash so browsers/CDNs never serve stale files
+import crypto from 'node:crypto';
+const hashOf = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(DIST, 'assets', f))).digest('hex').slice(0, 10);
+const V = { css: hashOf('site.css'), js: hashOf('chess.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const arrow = '<span class="arrow" aria-hidden="true">→</span>';
@@ -59,7 +63,7 @@ const head = (title, desc, base) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="icon" href="${base}assets/logo.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="${base}assets/site.css" />
+<link rel="stylesheet" href="${base}assets/site.css?v=${V.css}" />
 </head>
 <body>`;
 
@@ -156,7 +160,7 @@ const footer = (home, attrs = '') => {
 
 const tail = (variant, base, focus = null) => `
 <script>window.BLITZ_PAGE = { variant: "${variant}", assets: "${base}assets/", focus: ${JSON.stringify(focus)} };</script>
-<script src="${base}assets/chess.js" defer></script>
+<script src="${base}assets/chess.js?v=${V.js}" defer></script>
 </body>
 </html>
 `;

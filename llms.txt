@@ -1,0 +1,36 @@
+# Blitz Creative
+
+> Full-service design and development studio working with businesses in Canada and Bahrain: websites, mobile apps, AI solutions, UX/UI design, brand identity, logo design and digital marketing.
+
+Contact: hello@blitz-creative.com. Book a free 30-minute call (MS Teams): https://cal.com/blitz-creative/30min. Every page below has a Markdown version at the same URL + `index.md`, also served for `Accept: text/markdown`. A read-only MCP server is described at https://blitz-creative.com/.well-known/mcp/server-card.json.
+
+## Services
+
+- [Web & Mobile Development](https://blitz-creative.com/services/web-mobile-development/index.md): Custom websites, web applications and iOS/Android apps by Blitz Creative. Single-page sites from $500, multi-page sites from $2,500.
+- [AI Solutions](https://blitz-creative.com/services/ai-solutions/index.md): AI chat assistants, support agents, workflow automation and custom AI integrations for small and growing businesses, by Blitz Creative.
+- [UX/UI Design](https://blitz-creative.com/services/ux-ui-design/index.md): UX research, wireframes, UI design systems and clickable prototypes for websites and apps, by Blitz Creative.
+- [Digital Marketing](https://blitz-creative.com/services/digital-marketing/index.md): Social media management, SEO, video editing, content creation and Google Business Profile management by Blitz Creative. Plans from $150.
+- [Brand Identity Design](https://blitz-creative.com/services/brand-identity/index.md): Brand identity design: strategy, logo suite, colour, typography and brand guidelines. From $500, delivered in 3–4 weeks by Blitz Creative.
+- [Logo Design](https://blitz-creative.com/services/logo-design/index.md): Custom logo design from $200, delivered in 1–2 weeks with all the file formats you need, by Blitz Creative.
+
+## Work
+
+- [All projects](https://blitz-creative.com/work/index.md)
+- [Bahrain Jazz Fest](https://blitz-creative.com/work/bahrain-jazz-fest/index.md): A festival website built to sell tickets and capture the energy of the day.
+- [Prime Phones](https://blitz-creative.com/work/prime-phones/index.md): Logo and website for a Canadian device buyback service.
+- [Northerntech Solutions](https://blitz-creative.com/work/northerntech-solutions/index.md): Logo and website for an IT, cybersecurity and AI solutions firm.
+- [World of Antiques](https://blitz-creative.com/work/world-of-antiques/index.md): An online archive for a lifetime collection of coins, stamps, notes and antiques.
+- [Black Stripe Burgers](https://blitz-creative.com/work/black-stripe-burgers/index.md): A bold website for a gourmet burger brand born in Bahrain.
+
+## Company
+
+- [Home](https://blitz-creative.com/index.md)
+- [About](https://blitz-creative.com/about/index.md)
+- [Contact](https://blitz-creative.com/contact/index.md)
+
+## Optional
+
+- [Privacy Policy](https://blitz-creative.com/privacy/index.md)
+- [Terms of Service](https://blitz-creative.com/terms/index.md)
+- [Our Guarantee](https://blitz-creative.com/guarantee/index.md)
+- [Site data (JSON)](https://blitz-creative.com/agent/site.json)

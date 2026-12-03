@@ -1,0 +1,565 @@
+{
+ "name": "Blitz Creative",
+ "url": "https://blitz-creative.com/",
+ "email": "hello@blitz-creative.com",
+ "booking": "https://cal.com/blitz-creative/30min",
+ "responseTime": "within 24 hours",
+ "locations": [
+  "Ontario, Canada",
+  "Bahrain (clients across the Gulf)",
+  "Remote, worldwide"
+ ],
+ "sameAs": [
+  "https://linkedin.com/company/blitzcreativ",
+  "https://www.instagram.com/blitzcreativ",
+  "https://www.tiktok.com/@blitzcreativ"
+ ],
+ "services": [
+  {
+   "slug": "web-mobile-development",
+   "name": "Web & Mobile Development",
+   "url": "https://blitz-creative.com/services/web-mobile-development/",
+   "markdown": "https://blitz-creative.com/services/web-mobile-development/index.md",
+   "headline": "Websites and apps built to hold their ground.",
+   "summary": "Fast, responsive websites, web apps and native mobile apps for iOS and Android, designed around your customers and built to keep working as you grow.",
+   "price": "Websites from: $500",
+   "timeline": "Typical timeline: 1–3 weeks",
+   "included": [
+    {
+     "title": "Business websites",
+     "body": "Landing pages and multi-page sites that load fast, rank well and turn visitors into enquiries."
+    },
+    {
+     "title": "Web applications",
+     "body": "Dashboards, portals and booking systems built on modern, maintainable code."
+    },
+    {
+     "title": "Mobile apps",
+     "body": "Cross-platform apps for iOS and Android, from first prototype to app store release."
+    },
+    {
+     "title": "Online stores",
+     "body": "E-commerce with secure checkout, product management and payment integrations."
+    },
+    {
+     "title": "Content you can edit",
+     "body": "A CMS set up so you can update text, images and pages without calling a developer."
+    },
+    {
+     "title": "Launch and care",
+     "body": "Hosting, analytics and SEO basics at launch, plus an optional maintenance plan from $200/month."
+    }
+   ],
+   "process": [
+    "We map your goals, pages and features, then agree on scope, timeline and budget.",
+    "Design and development happen in short rounds. You review a live staging link as it takes shape.",
+    "We test on real phones and browsers, tune speed and SEO basics, and load your content.",
+    "Your site goes live, with post-launch support to fix anything that comes up."
+   ],
+   "faqs": [
+    {
+     "q": "How long does a website take?",
+     "a": "A single-page site usually takes about a week. Multi-page sites take two to three weeks, depending on content and features."
+    },
+    {
+     "q": "Do you use WordPress or custom code?",
+     "a": "Both. We recommend what fits how you'll run the site: WordPress, Shopify or Webflow if you'll edit content often, custom code when speed and flexibility matter most."
+    },
+    {
+     "q": "Can you redesign my existing website?",
+     "a": "Yes. We keep what's working, rebuild what isn't, and set up redirects so you don't lose your search rankings."
+    },
+    {
+     "q": "Will it work on phones?",
+     "a": "Every site we build is responsive and tested on phones, tablets and desktops before launch."
+    }
+   ]
+  },
+  {
+   "slug": "ai-solutions",
+   "name": "AI Solutions",
+   "url": "https://blitz-creative.com/services/ai-solutions/",
+   "markdown": "https://blitz-creative.com/services/ai-solutions/index.md",
+   "headline": "AI that thinks a few moves ahead for your business.",
+   "summary": "Customer support agents, chatbots, AI-powered workflows and custom integrations that save your team time and help your customers faster.",
+   "price": "Pricing: Custom quote",
+   "timeline": null,
+   "included": [
+    {
+     "title": "AI chat assistants",
+     "body": "Answer customer questions on your website or messaging channels, trained on your own content."
+    },
+    {
+     "title": "Support agents",
+     "body": "Sort incoming enquiries, book appointments and hand off to your team when a person is needed."
+    },
+    {
+     "title": "Workflow automation",
+     "body": "Connect your tools so data entry, follow-ups and reports run on their own."
+    },
+    {
+     "title": "Document and data tools",
+     "body": "Search, summarise and pull information out of your files, forms and spreadsheets."
+    },
+    {
+     "title": "Custom integrations",
+     "body": "Add AI features to your existing website, app or internal systems."
+    },
+    {
+     "title": "Training and handover",
+     "body": "Clear documentation and a walkthrough so your team knows how everything works."
+    }
+   ],
+   "process": [
+    "We look at where your team loses time and pick the tasks where AI will make a measurable difference.",
+    "We build a working prototype on your real content and test it with your team.",
+    "We connect it to your tools, add safeguards and refine the answers until they're reliable.",
+    "We launch, watch the results and keep improving it as your business changes."
+   ],
+   "faqs": [
+    {
+     "q": "Is AI a good fit for my business?",
+     "a": "If your team answers the same questions, copies data between tools or spends hours on repeatable tasks, there's usually a good fit. If there isn't, we'll tell you on the call."
+    },
+    {
+     "q": "Is my data safe?",
+     "a": "We use providers with business data protections, keep access to what the tool needs, and sign an NDA before we start."
+    },
+    {
+     "q": "Do I need technical staff to run it?",
+     "a": "No. We handle setup and maintenance and show your team how to use and adjust it."
+    },
+    {
+     "q": "How much does it cost?",
+     "a": "Every AI project is quoted after a free call, because the cost depends on the tools, volume and integrations involved."
+    }
+   ]
+  },
+  {
+   "slug": "ux-ui-design",
+   "name": "UX/UI Design",
+   "url": "https://blitz-creative.com/services/ux-ui-design/",
+   "markdown": "https://blitz-creative.com/services/ux-ui-design/index.md",
+   "headline": "Interfaces designed from every angle.",
+   "summary": "User-centred design that converts, from wireframes to polished interfaces, backed by research and proven design principles.",
+   "price": "Pricing: Custom quote",
+   "timeline": null,
+   "included": [
+    {
+     "title": "User research",
+     "body": "Interviews, analytics and competitor reviews to understand what your users need."
+    },
+    {
+     "title": "Wireframes and user flows",
+     "body": "The structure of every screen and the paths people take through them."
+    },
+    {
+     "title": "UI design",
+     "body": "Polished screens in your brand, with a reusable set of components, colours and type."
+    },
+    {
+     "title": "Clickable prototypes",
+     "body": "A prototype you can click through and share, so you can test before anything is built."
+    },
+    {
+     "title": "Usability testing",
+     "body": "Watch real people use the design and fix what trips them up."
+    },
+    {
+     "title": "Developer handoff",
+     "body": "Organised Figma files and specs, ready for our team or yours to build."
+    }
+   ],
+   "process": [
+    "We learn who your users are, what they're trying to do and where they get stuck today.",
+    "We sketch the structure in wireframes and agree on the flows before any visual design.",
+    "We design the screens, build a clickable prototype and refine it with your feedback.",
+    "We test with real users, make the final fixes and hand over build-ready files."
+   ],
+   "faqs": [
+    {
+     "q": "Do you only design, or build too?",
+     "a": "Both. We can hand designs to your developers, or build them ourselves as part of a website or app project."
+    },
+    {
+     "q": "What tools do you use?",
+     "a": "We design in Figma, so you get editable files and a prototype link you can share with your team."
+    },
+    {
+     "q": "How many revisions are included?",
+     "a": "It depends on the package. Our Professional website package includes unlimited revisions; your proposal will say exactly what's included."
+    },
+    {
+     "q": "Can you improve an app we already have?",
+     "a": "Yes. We start with an audit of where users struggle, then prioritise the fixes with the biggest impact."
+    }
+   ]
+  },
+  {
+   "slug": "digital-marketing",
+   "name": "Digital Marketing",
+   "url": "https://blitz-creative.com/services/digital-marketing/",
+   "markdown": "https://blitz-creative.com/services/digital-marketing/index.md",
+   "headline": "Marketing that reaches in every direction.",
+   "summary": "Grow your brand online with social media management, SEO, video editing, content creation and Google Business Profile management.",
+   "price": "Plans from: $150",
+   "timeline": null,
+   "included": [
+    {
+     "title": "Social media management",
+     "body": "Planning, design and posting for your channels, with monthly reporting. From $300/month."
+    },
+    {
+     "title": "SEO",
+     "body": "Technical fixes, on-page optimisation and content that help you rank for what customers search. From $400/month."
+    },
+    {
+     "title": "Video editing",
+     "body": "Reels, ads and brand videos cut for each platform. From $150 per video."
+    },
+    {
+     "title": "Content creation",
+     "body": "Graphics, captions and copy that keep your feed and website fresh."
+    },
+    {
+     "title": "Google Business Profile",
+     "body": "Set up and manage your profile so you show up on Maps and in local search."
+    },
+    {
+     "title": "Monthly reporting",
+     "body": "A clear report on what's working and what we'll do next."
+    }
+   ],
+   "process": [
+    "We audit your current channels and competitors, and set goals you can measure.",
+    "We plan a content calendar and keyword strategy around your customers.",
+    "We create, publish and optimise, adjusting as the results come in.",
+    "Every month you get a report, and we double down on what's working."
+   ],
+   "faqs": [
+    {
+     "q": "Which platforms do you work with?",
+     "a": "Instagram, TikTok, LinkedIn, Facebook, YouTube and Google. We focus on the channels where your customers already spend time."
+    },
+    {
+     "q": "How soon will I see results?",
+     "a": "Social media and Google Business Profile changes show up within weeks. SEO usually takes three to six months to build momentum."
+    },
+    {
+     "q": "Do I need to provide the content?",
+     "a": "No, but it helps. We can create graphics, edit video and write copy, or work from photos and footage you already have."
+    },
+    {
+     "q": "How do I know it's working?",
+     "a": "You get a monthly report with the numbers that matter for your goals, like reach, enquiries and search rankings."
+    }
+   ]
+  },
+  {
+   "slug": "brand-identity",
+   "name": "Brand Identity Design",
+   "url": "https://blitz-creative.com/services/brand-identity/",
+   "markdown": "https://blitz-creative.com/services/brand-identity/index.md",
+   "headline": "A brand everything else can rally around.",
+   "summary": "Logo, colour, typography and guidelines that make your business look consistent and recognisable everywhere it shows up.",
+   "price": "From: $500",
+   "timeline": "Typical timeline: 3–4 weeks",
+   "included": [
+    {
+     "title": "Brand strategy",
+     "body": "Your positioning, audience and personality, agreed before any design starts."
+    },
+    {
+     "title": "Logo suite",
+     "body": "Primary logo, secondary versions and an icon for small spaces."
+    },
+    {
+     "title": "Colour and typography",
+     "body": "A palette and type system that work on screen and in print."
+    },
+    {
+     "title": "Brand guidelines",
+     "body": "A clear guide so anyone can use your brand correctly."
+    },
+    {
+     "title": "Templates",
+     "body": "Business cards, social media templates and an email signature."
+    },
+    {
+     "title": "Brand in use",
+     "body": "Mockups of signage, packaging or merchandise so you can see it in the real world."
+    }
+   ],
+   "process": [
+    "A discovery session to understand your business, customers and competitors.",
+    "We present distinct creative directions and you choose the one that fits.",
+    "We refine the chosen direction and build out the full system.",
+    "You receive your guidelines and every file, ready to use."
+   ],
+   "faqs": [
+    {
+     "q": "What's the difference between a logo and a brand identity?",
+     "a": "A logo is one mark. A brand identity is the whole system around it, including colours, type, imagery and rules, so everything you put out looks like it belongs together."
+    },
+    {
+     "q": "What files will I get?",
+     "a": "Vector and high-resolution files for print and web (SVG, PDF, PNG and more), plus your brand guidelines."
+    },
+    {
+     "q": "Can you refresh an existing brand?",
+     "a": "Yes. We can modernise what you have while keeping the recognition you've built."
+    },
+    {
+     "q": "Do I own the final brand?",
+     "a": "Yes. Once the project is paid in full, you own the rights to the final brand assets."
+    }
+   ]
+  },
+  {
+   "slug": "logo-design",
+   "name": "Logo Design",
+   "url": "https://blitz-creative.com/services/logo-design/",
+   "markdown": "https://blitz-creative.com/services/logo-design/index.md",
+   "headline": "A small mark that can become something big.",
+   "summary": "A distinctive logo built around your story, delivered in every format you need for print, web and social.",
+   "price": "From: $200",
+   "timeline": "Typical timeline: 1–2 weeks",
+   "included": [
+    {
+     "title": "Discovery brief",
+     "body": "A short questionnaire and call about your business, audience and taste."
+    },
+    {
+     "title": "Logo concepts",
+     "body": "Original concepts built around your story, not templates."
+    },
+    {
+     "title": "Revisions",
+     "body": "Rounds of refinement on your chosen concept, as set out in your proposal."
+    },
+    {
+     "title": "Logo variations",
+     "body": "Horizontal, stacked, icon-only and one-colour versions."
+    },
+    {
+     "title": "Every file format",
+     "body": "SVG, PDF, PNG and more, for print, web and social."
+    },
+    {
+     "title": "Usage sheet",
+     "body": "Your colours, spacing and do's and don'ts on one page."
+    }
+   ],
+   "process": [
+    "You fill in a short brief and we talk through your business and audience.",
+    "We sketch widely, then present the strongest concepts.",
+    "We refine your favourite until every detail is right.",
+    "You receive the final logo in every format you need."
+   ],
+   "faqs": [
+    {
+     "q": "How long does a logo take?",
+     "a": "Usually one to two weeks from the brief to final files."
+    },
+    {
+     "q": "How many revisions do I get?",
+     "a": "Every logo project includes revision rounds. The exact number is confirmed in your proposal before we start."
+    },
+    {
+     "q": "Do I own the logo?",
+     "a": "Yes. Once the project is paid in full, you own the rights to the final logo."
+    },
+    {
+     "q": "Can I upgrade to a full brand identity later?",
+     "a": "Yes. Your logo becomes the starting point, and we build the colours, type and guidelines around it."
+    }
+   ]
+  }
+ ],
+ "caseStudies": [
+  {
+   "slug": "bahrain-jazz-fest",
+   "title": "Bahrain Jazz Fest",
+   "client": "BNP Paribas Bahrain Jazz Fest",
+   "year": "2025",
+   "services": [
+    "Web Design",
+    "Development"
+   ],
+   "summary": "A festival website built to sell tickets and capture the energy of the day.",
+   "story": [
+    "Since 2017, the BNP Paribas Bahrain Jazz Fest has brought acclaimed international jazz and blues artists to the Kingdom. Heading into its 10th edition at the Royal Golf Club, the festival needed a website that could sell tickets, showcase the lineup and give visitors everything they need in one place.",
+    "We designed and built a bold, poster-inspired site with a live countdown to festival day, the festival playlist and after-movie right on the homepage, and clear routes to tickets, the lineup, partners and visitor information."
+   ],
+   "liveUrl": "https://bahrainjazzfest.com/",
+   "url": "https://blitz-creative.com/work/bahrain-jazz-fest/",
+   "markdown": "https://blitz-creative.com/work/bahrain-jazz-fest/index.md"
+  },
+  {
+   "slug": "prime-phones",
+   "title": "Prime Phones",
+   "client": "Prime Phones",
+   "year": "2026",
+   "services": [
+    "Logo Design",
+    "Web Design",
+    "Development"
+   ],
+   "summary": "Logo and website for a Canadian device buyback service.",
+   "story": [
+    "Prime Phones buys used phones, tablets and other devices from people across Canada, with same-day pickup in the Greater Toronto Area and free shipping kits everywhere else. They came to us for a brand and a website that would make selling a device feel simple and trustworthy.",
+    "We created an elegant serif wordmark and a warm, premium website built around one goal: getting an instant offer. A guided quote flow, a clear four-step process and straightforward answers to common questions take visitors from “what’s my phone worth?” to a booked pickup in minutes."
+   ],
+   "liveUrl": "https://primephones.ca/",
+   "url": "https://blitz-creative.com/work/prime-phones/",
+   "markdown": "https://blitz-creative.com/work/prime-phones/index.md"
+  },
+  {
+   "slug": "northerntech-solutions",
+   "title": "Northerntech Solutions",
+   "client": "Northern Tech Solutions",
+   "year": "2025",
+   "services": [
+    "Logo Design",
+    "Web Design",
+    "Development"
+   ],
+   "summary": "Logo and website for an IT, cybersecurity and AI solutions firm.",
+   "story": [
+    "Northern Tech Solutions delivers managed IT, cybersecurity, cloud, AI-enabled CCTV and custom software for organisations across industrial sectors, with a track record on major projects in Saudi Arabia. They needed an identity and a website that matched the scale of that work.",
+    "We designed a clean wordmark built around a guiding north star, and a deep-navy website with glowing, futuristic details. It presents their services, achievements and project highlights with the confidence of a much larger firm."
+   ],
+   "liveUrl": "https://northerntech-solutions.com/",
+   "url": "https://blitz-creative.com/work/northerntech-solutions/",
+   "markdown": "https://blitz-creative.com/work/northerntech-solutions/index.md"
+  },
+  {
+   "slug": "world-of-antiques",
+   "title": "World of Antiques",
+   "client": "WorldsOfAntiques.com",
+   "year": "2025",
+   "services": [
+    "Web Design",
+    "Development"
+   ],
+   "summary": "An online archive for a lifetime collection of coins, stamps, notes and antiques.",
+   "story": [
+    "What began as a single coin and a single stamp grew, over decades, into a collection spanning countries, cultures and eras. WorldsOfAntiques.com was created to preserve that collection and share the stories behind it with collectors, researchers and anyone who loves history.",
+    "We designed a refined, museum-like website with elegant serif type and a dark, textured backdrop that lets each piece shine. The collection is organised into coins, notes, stamps, tokens, calling cards and antiques, each with its own gallery."
+   ],
+   "liveUrl": "https://worldsofantiques.com/",
+   "url": "https://blitz-creative.com/work/world-of-antiques/",
+   "markdown": "https://blitz-creative.com/work/world-of-antiques/index.md"
+  },
+  {
+   "slug": "black-stripe-burgers",
+   "title": "Black Stripe Burgers",
+   "client": "Black Stripe Gourmet Burgers",
+   "year": "2025",
+   "services": [
+    "Web Design",
+    "Development"
+   ],
+   "summary": "A bold website for a gourmet burger brand born in Bahrain.",
+   "story": [
+    "Black Stripe started in 2020 as a food truck at Bahrain’s Financial Harbour and has grown into a gourmet burger brand with locations across Bahrain and Saudi Arabia, and plans to open in London. Their website needed to be as bold as their burgers.",
+    "We built a dark, editorial site with rich food photography, playful retro touches and a full menu organised like a gig — from The Warm Up to The After Party Riders — along with their story, opening hours and job openings."
+   ],
+   "liveUrl": "https://blackstripeburgers.com/",
+   "url": "https://blitz-creative.com/work/black-stripe-burgers/",
+   "markdown": "https://blitz-creative.com/work/black-stripe-burgers/index.md"
+  }
+ ],
+ "pages": [
+  {
+   "url": "https://blitz-creative.com/",
+   "title": "Blitz Creative — Design + Development Studio",
+   "markdown": "https://blitz-creative.com/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/services/web-mobile-development/",
+   "title": "Web & Mobile Development — Blitz Creative",
+   "markdown": "https://blitz-creative.com/services/web-mobile-development/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/services/ai-solutions/",
+   "title": "AI Solutions — Blitz Creative",
+   "markdown": "https://blitz-creative.com/services/ai-solutions/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/services/ux-ui-design/",
+   "title": "UX/UI Design — Blitz Creative",
+   "markdown": "https://blitz-creative.com/services/ux-ui-design/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/services/digital-marketing/",
+   "title": "Digital Marketing — Blitz Creative",
+   "markdown": "https://blitz-creative.com/services/digital-marketing/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/services/brand-identity/",
+   "title": "Brand Identity Design — Blitz Creative",
+   "markdown": "https://blitz-creative.com/services/brand-identity/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/services/logo-design/",
+   "title": "Logo Design — Blitz Creative",
+   "markdown": "https://blitz-creative.com/services/logo-design/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/work/bahrain-jazz-fest/",
+   "title": "Bahrain Jazz Fest — Blitz Creative",
+   "markdown": "https://blitz-creative.com/work/bahrain-jazz-fest/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/work/prime-phones/",
+   "title": "Prime Phones — Blitz Creative",
+   "markdown": "https://blitz-creative.com/work/prime-phones/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/work/northerntech-solutions/",
+   "title": "Northerntech Solutions — Blitz Creative",
+   "markdown": "https://blitz-creative.com/work/northerntech-solutions/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/work/world-of-antiques/",
+   "title": "World of Antiques — Blitz Creative",
+   "markdown": "https://blitz-creative.com/work/world-of-antiques/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/work/black-stripe-burgers/",
+   "title": "Black Stripe Burgers — Blitz Creative",
+   "markdown": "https://blitz-creative.com/work/black-stripe-burgers/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/work/",
+   "title": "Our Work — Blitz Creative",
+   "markdown": "https://blitz-creative.com/work/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/about/",
+   "title": "About — Blitz Creative",
+   "markdown": "https://blitz-creative.com/about/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/contact/",
+   "title": "Contact — Blitz Creative",
+   "markdown": "https://blitz-creative.com/contact/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/privacy/",
+   "title": "Privacy Policy — Blitz Creative",
+   "markdown": "https://blitz-creative.com/privacy/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/terms/",
+   "title": "Terms of Service — Blitz Creative",
+   "markdown": "https://blitz-creative.com/terms/index.md"
+  },
+  {
+   "url": "https://blitz-creative.com/guarantee/",
+   "title": "Our Guarantee — Blitz Creative",
+   "markdown": "https://blitz-creative.com/guarantee/index.md"
+  }
+ ]
+}

@@ -11,3 +11,13 @@
 - `build.mjs`: the page generator. It reads `lib/work.ts` and `lib/services.ts` from this repo.
 
 To roll back to the previous site, restore `"build": "next build"` in package.json and push.
+
+## Agent readiness
+
+`build.mjs` also produces:
+- canonical, Open Graph and JSON-LD on every page (Organization/ProfessionalService, WebSite, Service, FAQPage, CreativeWork, BreadcrumbList and others)
+- `index.md` beside every page: a Markdown copy, served for `Accept: text/markdown` by `.htaccess`
+- `llms.txt`, `robots.txt` (with `Content-Signal: search=yes, ai-input=yes, ai-train=no`) and `sitemap.xml`
+- Link headers (RFC 8288) pointing to the Markdown copy, `llms.txt`, the sitemap and the MCP card
+- `agent/site.json` and `agent/tools.json`: the data behind the WebMCP tools (registered in `assets/chess.js`) and the MCP server
+- `mcp/index.php`: a read-only MCP server (Streamable HTTP), described at `/.well-known/mcp/server-card.json`

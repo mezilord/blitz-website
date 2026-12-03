@@ -64,6 +64,7 @@ const head = (title, desc, base) => `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="icon" href="${base}assets/logo.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="${base}assets/site.css?v=${V.css}" />
+<!--AGENT-HEAD-->
 </head>
 <body>`;
 
@@ -139,7 +140,7 @@ const footer = (home, attrs = '') => {
   const cols = {
     Services: [['Web & Mobile Development', sv('web-mobile-development')], ['AI Solutions', sv('ai-solutions')], ['UX/UI Design', sv('ux-ui-design')], ['Brand Identity', sv('brand-identity')], ['Logo Design', sv('logo-design')]],
     Marketing: [['Social Media', sv('digital-marketing', '#social')], ['SEO', sv('digital-marketing', '#seo')], ['Video Editing', sv('digital-marketing', '#video')], ['Google Business Profile', sv('digital-marketing', '#google-business')]],
-    Company: [['About Us', `${b}about/index.html`], ['Our Work', `${b}work/index.html`], ['Process', `${home}#workflow`], ['Contact', '#book']],
+    Company: [['About Us', `${b}about/index.html`], ['Our Work', `${b}work/index.html`], ['Process', `${home}#workflow`], ['Contact', `${b}contact/index.html`]],
     Legal: [['Privacy Policy', `${b}privacy/index.html`], ['Terms of Service', `${b}terms/index.html`], ['Our Guarantee', `${b}guarantee/index.html`]],
   };
   const base = home.replace('index.html', '');
@@ -187,8 +188,8 @@ const card = (p, base) => `<a class="card" href="${base}work/${p.slug}/index.htm
       <span class="more">View case study ${arrow}</span>
     </a>`;
 
-const homeHtml = `${head('Blitz Creative — Design + Development Studio', 'Full-service design and development studio. Website development, AI solutions, mobile apps, UX/UI design, and digital marketing.', '')}
-${nav('index.html', '', 'home')}
+const homeHtml = `${head('Blitz Creative — Design + Development Studio', 'Full-service design and development studio. Website development, AI solutions, mobile apps, UX/UI design, and digital marketing.', '/')}
+${nav('/index.html', '/', 'home')}
 <main>
 <section id="hero"><div class="shell"><div class="col">
   <div class="kicker">Design + Development Studio</div>
@@ -214,18 +215,18 @@ ${nav('index.html', '', 'home')}
 <section id="portfolio" class="sec"><div class="shell">
   <div class="head" data-chess-plies="16-21" data-chess-window="0.82,0.2"><div class="kicker">Our work</div><h2>Results that speak volumes, across every touchpoint.</h2><p>From the first sketch of a logo to a full brand identity and the website that brings it to life, we design every piece to work together.</p></div>
   <div class="work">
-    ${projects.map((p) => card(p, '')).join('\n    ')}
+    ${projects.map((p) => card(p, '/')).join('\n    ')}
   </div>
 </div></section>
 ${booking(' data-chess-plies="21-34" data-chess-window="0.68,-0.55"')}
 </main>
-${footer('index.html', ' data-chess-plies="34-41" data-chess-window="1.0,0.35"')}
-${tail('home', '')}`;
+${footer('/index.html', ' data-chess-plies="34-41" data-chess-window="1.0,0.35"')}
+${tail('home', '/')}`;
 fs.writeFileSync(path.join(DIST, 'index.html'), homeHtml);
 
 // ---- case studies
 projects.forEach((p, i) => {
-  const base = '../../';
+  const base = '/';
   const home = base + 'index.html';
   const next = projects[(i + 1) % projects.length];
   const [brief, approach] = p.intro;
@@ -284,7 +285,7 @@ const PIECES = {
 };
 const roman = ['I', 'II', 'III', 'IV'];
 for (const sp of servicePages) {
-  const base = '../../';
+  const base = '/';
   const home = base + 'index.html';
   const work = sp.work ? projects.filter((p) => p.categories.includes(sp.work)).slice(0, 3) : [];
   const stats = [sp.price, sp.timeline].filter(Boolean);
@@ -341,7 +342,7 @@ ${tail('inner', base, PIECES[sp.piece] || null)}`;
 
 // ---- one-level pages (about, work index, legal)
 const page1 = (dir, title, desc, current, body, variant = 'inner') => {
-  const base = '../';
+  const base = '/';
   const home = base + 'index.html';
   fs.mkdirSync(path.join(DIST, dir), { recursive: true });
   fs.writeFileSync(path.join(DIST, dir, 'index.html'), `${head(title, desc, base)}
@@ -413,6 +414,15 @@ page1('about', 'About — Blitz Creative', 'Blitz Creative is a design and devel
   </div>
 </div></section>`);
 
+// /contact/
+page1('contact', 'Contact — Blitz Creative', 'Book a free 30-minute call with Blitz Creative or email hello@blitz-creative.com. We reply within 24 hours.', 'contact', () => `
+<header class="cs-hero idx-hero" data-chess-hero style="min-height:60vh"><div class="shell"><div class="col">
+  <div class="kicker">Contact</div>
+  <h1>Let’s talk about your project.</h1>
+  <p class="lede">Book a free 30-minute call on MS Teams, or email us at <a class="mail" style="margin:0" href="mailto:hello@blitz-creative.com">hello@blitz-creative.com</a>. We reply within 24 hours.</p>
+  <div class="ctas"><a class="btn" href="#book">Pick a time ${arrow}</a></div>
+</div></div></header>`);
+
 // legal pages
 const legal = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/legal.json'), 'utf8'));
 for (const key of ['privacy', 'terms', 'guarantee']) {
@@ -435,3 +445,208 @@ for (const key of ['privacy', 'terms', 'guarantee']) {
 }
 
 console.log('built', projects.length, 'case studies,', servicePages.length, 'service pages, about, work index and 3 legal pages →', DIST);
+
+// =====================================================================
+// Agent readiness: clean URLs, canonical + Open Graph, JSON-LD, Markdown
+// twins (index.md), llms.txt, robots.txt (with Content-Signal), sitemap,
+// .htaccess (Link headers + Accept: text/markdown), WebMCP data, and a
+// read-only MCP server (PHP) with its Server Card.
+// =====================================================================
+const SITE = 'https://blitz-creative.com';
+const EMAIL = 'hello@blitz-creative.com';
+const SAME_AS = ['https://linkedin.com/company/blitzcreativ', 'https://www.instagram.com/blitzcreativ', 'https://www.tiktok.com/@blitzcreativ'];
+const ORG_ID = `${SITE}/#organization`;
+const TODAY = new Date().toISOString().slice(0, 10);
+
+const ORG = {
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': ORG_ID,
+  name: 'Blitz Creative',
+  alternateName: 'Blitz Creative Studio',
+  url: `${SITE}/`,
+  logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 },
+  image: `${SITE}/icon-512.png`,
+  description: 'Full-service design and development studio working with businesses in Canada and Bahrain: websites, mobile apps, AI solutions, UX/UI design, brand identity, logo design and digital marketing.',
+  email: EMAIL,
+  contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: EMAIL, url: `${SITE}/contact/`, availableLanguage: ['English'], areaServed: ['CA', 'BH'] }],
+  address: { '@type': 'PostalAddress', addressRegion: 'ON', addressCountry: 'CA' },
+  areaServed: [{ '@type': 'Country', name: 'Canada' }, { '@type': 'Country', name: 'Bahrain' }],
+  knowsAbout: ['Web development', 'Mobile app development', 'AI solutions', 'UX/UI design', 'Brand identity', 'Logo design', 'Digital marketing', 'SEO'],
+  sameAs: SAME_AS,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog', name: 'Services',
+    itemListElement: servicePages.map((o) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: o.name, url: `${SITE}/services/${o.slug}/` } })),
+  },
+  potentialAction: { '@type': 'ScheduleAction', name: 'Book a free 30-minute call', target: CAL },
+};
+const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Blitz Creative', publisher: { '@id': ORG_ID }, inLanguage: 'en' };
+const crumbs = (...items) => ({ '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...items].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) });
+const webpage = (type, u, name, desc, extra = {}) => ({ '@type': type, '@id': `${SITE}${u}#webpage`, url: SITE + u, name, description: desc, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': ORG_ID }, inLanguage: 'en', ...extra });
+const nl = '\n';
+
+// ---- tiny HTML → Markdown (for the legal copy)
+const h2md = (html) => html
+  .replace(/<strong>(.*?)<\/strong>/gs, '**$1**').replace(/<em>(.*?)<\/em>/gs, '*$1*')
+  .replace(/<a href="([^"]+)">(.*?)<\/a>/gs, '[$2]($1)')
+  .replace(/<li>(.*?)<\/li>/gs, '- $1\n').replace(/<\/?ul>/g, '\n')
+  .replace(/<p>(.*?)<\/p>/gs, '$1\n\n').replace(/<[^>]+>/g, '')
+  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'")
+  .replace(/\n{3,}/g, '\n\n').trim();
+const mdFooter = `---\n\nBlitz Creative · ${EMAIL} · Book a free 30-minute call: ${CAL}\nSite: ${SITE}/ · Agents: ${SITE}/llms.txt`;
+
+// ---- page registry: path → { title, desc, jsonld[], md }
+const PAGES = [];
+const add = (u, title, desc, graph, md, priority = 0.7) => PAGES.push({ u, title, desc, graph, md, priority });
+
+add('/', 'Blitz Creative — Design + Development Studio', 'Full-service design and development studio. Website development, AI solutions, mobile apps, UX/UI design, and digital marketing.',
+  [ORG, WEBSITE, webpage('WebPage', '/', 'Blitz Creative — Design + Development Studio', 'Full-service design and development studio.'),
+   { '@type': 'ItemList', name: 'Selected work', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/work/${p.slug}/`, name: p.title })) }],
+  [`# Blitz Creative — Design + Development Studio`, '',
+   'We help you design, develop, deliver and grow. From stunning websites to AI-powered solutions, we bring your vision to life. Full-service design and development that delivers results.', '',
+   '## Services', '', ...services.map(([t, d]) => `- **[${t}](${SITE}/services/${svcSlug[t]}/)**: ${d}`),
+   `- **[Brand Identity Design](${SITE}/services/brand-identity/)** and **[Logo Design](${SITE}/services/logo-design/)**`, '',
+   '## How we work', '', ...steps.map(([t, d], i) => `${i + 1}. **${t}**: ${d}`), '',
+   '## Selected work', '', ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}/): ${p.summary}`), '',
+   '## Contact', '', `- Email: ${EMAIL}`, `- Book a free 30-minute call (MS Teams): ${CAL}`, `- Contact page: ${SITE}/contact/`, '- Response within 24 hours', '',
+   `About: ${SITE}/about/ · Privacy: ${SITE}/privacy/ · Terms: ${SITE}/terms/ · Guarantee: ${SITE}/guarantee/`].join(nl), 1.0);
+
+for (const sp of servicePages) {
+  const u = `/services/${sp.slug}/`;
+  const work = sp.work ? projects.filter((p) => p.categories.includes(sp.work)).slice(0, 3) : [];
+  add(u, `${sp.name} — Blitz Creative`, sp.metaDescription, [
+    webpage('WebPage', u, `${sp.name} — Blitz Creative`, sp.metaDescription, { mainEntity: { '@id': `${SITE}${u}#service` } }),
+    { '@type': 'Service', '@id': `${SITE}${u}#service`, name: sp.name, serviceType: sp.name, description: sp.lead, url: SITE + u, provider: { '@id': ORG_ID }, areaServed: ['Canada', 'Bahrain'],
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: `${sp.name} — what's included`, itemListElement: sp.included.map((it) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: it.title, description: it.body } })) },
+      ...(sp.price ? { offers: { '@type': 'Offer', description: `${sp.price.label}: ${sp.price.value}`, url: SITE + u } } : {}) },
+    { '@type': 'FAQPage', mainEntity: sp.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    crumbs(['Services', '/#services'], [sp.name, u]),
+  ], [`# ${sp.name}`, '', `**${sp.headline}**`, '', sp.lead, '',
+      ...(sp.price || sp.timeline ? [[sp.price, sp.timeline].filter(Boolean).map((x) => `- ${x.label}: ${x.value}`).join(nl), ''] : []),
+      `## What's included`, '', ...sp.included.map((it) => `- **${it.title}**: ${it.body}`), '',
+      '## How it works', '', ...sp.process.map((t, k) => `${k + 1}. ${t}`), '',
+      ...(work.length ? ['## Related work', '', ...work.map((p) => `- [${p.title}](${SITE}/work/${p.slug}/): ${p.summary}`), ''] : []),
+      '## FAQ', '', ...sp.faqs.flatMap((f) => [`### ${f.q}`, '', f.a, '']),
+      `Book a free call: ${CAL}`].join(nl), 0.9);
+}
+
+for (const p of projects) {
+  const u = `/work/${p.slug}/`;
+  add(u, `${p.title} — Blitz Creative`, p.summary, [
+    webpage('WebPage', u, `${p.title} — Blitz Creative`, p.summary, { mainEntity: { '@id': `${SITE}${u}#work` } }),
+    { '@type': 'CreativeWork', '@id': `${SITE}${u}#work`, name: p.title, headline: p.title, description: p.summary, text: p.intro.join(' '), dateCreated: String(p.year),
+      creator: { '@id': ORG_ID }, sourceOrganization: { '@id': ORG_ID }, about: { '@type': 'Organization', name: p.client },
+      image: p.media.filter((m) => m.type === 'image').map((m) => `${SITE}/work/${p.slug}/${path.basename(m.src)}`),
+      keywords: p.services.join(', '), ...(p.liveUrl ? { url: p.liveUrl } : {}) },
+    crumbs(['Work', '/work/'], [p.title, u]),
+  ], [`# ${p.title}`, '', p.summary, '', `- Client: ${p.client}`, `- Services: ${p.services.join(', ')}`, `- Year: ${p.year}`, ...(p.liveUrl ? [`- Live site: ${p.liveUrl}`] : []), '',
+      '## The brief', '', p.intro[0] || '', '', ...(p.intro[1] ? ['## What we did', '', p.intro[1], ''] : []),
+      ...p.media.filter((m) => m.type === 'image').map((m) => `![${m.alt}](${SITE}/work/${p.slug}/${path.basename(m.src)})`)].join(nl), 0.8);
+}
+
+add('/work/', 'Our Work — Blitz Creative', 'Brand identities, logos and websites designed and built by Blitz Creative.', [
+  webpage('CollectionPage', '/work/', 'Our Work — Blitz Creative', 'Projects designed and built by Blitz Creative.'),
+  { '@type': 'ItemList', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/work/${p.slug}/`, name: p.title })) },
+  crumbs(['Work', '/work/']),
+], ['# Our work', '', 'Projects we’re proud to have built. Websites and brands made to grow businesses.', '', ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}/) (${p.services.join(', ')}): ${p.summary}`)].join(nl), 0.8);
+
+add('/about/', 'About — Blitz Creative', 'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain.', [
+  webpage('AboutPage', '/about/', 'About — Blitz Creative', 'About Blitz Creative.', { mainEntity: { '@id': ORG_ID } }), crumbs(['About', '/about/']),
+], ['# About Blitz Creative', '', '**Fast moves. Long-term thinking.**', '',
+    'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain. We build websites, apps, brands and AI tools that help our clients grow.', '',
+    '## Why “Blitz”', '', 'In chess, blitz is the fast format: a few minutes on the clock for the whole game. You can’t win it on speed alone. You win by knowing what you want three moves from now, then moving quickly and with confidence. That’s how we work.', '',
+    '## How we work', '', ...beliefs.map(([t, d]) => `- **${t}**: ${d}`), '',
+    '## Where we work', '', '- **Canada**: based in Ontario.', '- **Bahrain**: clients across the Gulf.', '- Remote work with clients anywhere else.'].join(nl), 0.7);
+
+add('/contact/', 'Contact — Blitz Creative', 'Book a free 30-minute call with Blitz Creative or email us. We reply within 24 hours.', [
+  webpage('ContactPage', '/contact/', 'Contact — Blitz Creative', 'Contact Blitz Creative.', { mainEntity: { '@id': ORG_ID } }), crumbs(['Contact', '/contact/']),
+], ['# Contact Blitz Creative', '', `- Email: [${EMAIL}](mailto:${EMAIL})`, `- Book a free 30-minute call on MS Teams: ${CAL}`, '- We reply within 24 hours.', '- Based in Ontario, Canada; working with clients in Canada, Bahrain and remotely.'].join(nl), 0.8);
+
+for (const key of ['privacy', 'terms', 'guarantee']) {
+  const L = legal[key], u = `/${key}/`;
+  add(u, `${L.title} — Blitz Creative`, L.desc, [webpage('WebPage', u, L.title, L.desc), crumbs([L.title, u])],
+    [`# ${L.title}`, '', `_${L.updated.replace('Last updated', 'Last updated ')}_`, '', h2md(L.intro), '', ...L.sections.flatMap((x) => [`## ${x.h}`, '', h2md(x.html), ''])].join(nl), 0.3);
+}
+
+// ---- inject head tags, clean links, write Markdown twins
+const outFile = (u) => path.join(DIST, u, 'index.html');
+for (const pg of PAGES) {
+  const f = outFile(pg.u);
+  let html = fs.readFileSync(f, 'utf8');
+  const canonical = SITE + pg.u;
+  const tags = [
+    `<link rel="canonical" href="${canonical}" />`,
+    `<link rel="alternate" type="text/markdown" href="${pg.u}index.md" title="Markdown version" />`,
+    `<link rel="describedby" type="text/plain" href="/llms.txt" />`,
+    `<link rel="sitemap" type="application/xml" href="/sitemap.xml" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="Blitz Creative" />`,
+    `<meta property="og:title" content="${esc(pg.title)}" />`,
+    `<meta property="og:description" content="${esc(pg.desc)}" />`,
+    `<meta property="og:url" content="${canonical}" />`,
+    `<meta property="og:image" content="${SITE}/icon-512.png" />`,
+    `<meta name="twitter:card" content="summary" />`,
+    `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': pg.graph }).replace(/</g, '\\u003c')}</script>`,
+  ].join('\n');
+  html = html.replace('<!--AGENT-HEAD-->', tags);
+  // clean, root-relative links: /x/index.html → /x/ ; /index.html#a → /#a
+  html = html.replace(/(href=")([^"]*?)index\.html/g, '$1$2');
+  fs.writeFileSync(f, html);
+  fs.writeFileSync(path.join(DIST, pg.u, 'index.md'), `${pg.md}\n\n${mdFooter}\n`);
+}
+
+// ---- llms.txt
+fs.writeFileSync(path.join(DIST, 'llms.txt'), [
+  '# Blitz Creative', '',
+  '> Full-service design and development studio working with businesses in Canada and Bahrain: websites, mobile apps, AI solutions, UX/UI design, brand identity, logo design and digital marketing.', '',
+  `Contact: ${EMAIL}. Book a free 30-minute call (MS Teams): ${CAL}. Every page below has a Markdown version at the same URL + \`index.md\`, also served for \`Accept: text/markdown\`. A read-only MCP server is described at ${SITE}/.well-known/mcp/server-card.json.`, '',
+  '## Services', '', ...servicePages.map((o) => `- [${o.name}](${SITE}/services/${o.slug}/index.md): ${o.metaDescription}`), '',
+  '## Work', '', `- [All projects](${SITE}/work/index.md)`, ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}/index.md): ${p.summary}`), '',
+  '## Company', '', `- [Home](${SITE}/index.md)`, `- [About](${SITE}/about/index.md)`, `- [Contact](${SITE}/contact/index.md)`, '',
+  '## Optional', '', `- [Privacy Policy](${SITE}/privacy/index.md)`, `- [Terms of Service](${SITE}/terms/index.md)`, `- [Our Guarantee](${SITE}/guarantee/index.md)`, `- [Site data (JSON)](${SITE}/agent/site.json)`, '',
+].join(nl));
+
+// ---- robots.txt (with Content Signals) and sitemap.xml
+fs.writeFileSync(path.join(DIST, 'robots.txt'), [
+  '# Blitz Creative — crawl policy', '# Content Signals (https://contentsignals.org): search and AI answers welcome; no model training.',
+  'User-agent: *', 'Content-Signal: search=yes, ai-input=yes, ai-train=no', 'Allow: /', '',
+  `Sitemap: ${SITE}/sitemap.xml`, '# Agent summary: ' + SITE + '/llms.txt', ''].join(nl));
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((pg) => `  <url><loc>${SITE}${pg.u}</loc><lastmod>${TODAY}</lastmod><priority>${pg.priority.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`);
+
+// ---- shared data for WebMCP (browser) and the MCP server
+const siteData = {
+  name: 'Blitz Creative', url: `${SITE}/`, email: EMAIL, booking: CAL, responseTime: 'within 24 hours',
+  locations: ['Ontario, Canada', 'Bahrain (clients across the Gulf)', 'Remote, worldwide'], sameAs: SAME_AS,
+  services: servicePages.map((o) => ({ slug: o.slug, name: o.name, url: `${SITE}/services/${o.slug}/`, markdown: `${SITE}/services/${o.slug}/index.md`, headline: o.headline, summary: o.lead,
+    price: o.price ? `${o.price.label}: ${o.price.value}` : null, timeline: o.timeline ? `${o.timeline.label}: ${o.timeline.value}` : null,
+    included: o.included.map((it) => ({ title: it.title, body: it.body })), process: o.process, faqs: o.faqs })),
+  caseStudies: projects.map((p) => ({ slug: p.slug, title: p.title, client: p.client, year: p.year, services: p.services, summary: p.summary, story: p.intro, liveUrl: p.liveUrl || null, url: `${SITE}/work/${p.slug}/`, markdown: `${SITE}/work/${p.slug}/index.md` })),
+  pages: PAGES.map((pg) => ({ url: SITE + pg.u, title: pg.title, markdown: `${SITE}${pg.u}index.md` })),
+};
+fs.mkdirSync(path.join(DIST, 'agent'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'agent/site.json'), JSON.stringify(siteData, null, 1));
+
+// ---- MCP server (read-only, stateless Streamable HTTP in PHP) + Server Card
+fs.mkdirSync(path.join(DIST, 'mcp'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'src/mcp.php'), path.join(DIST, 'mcp/index.php'));
+const TOOLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tools.json'), 'utf8'));
+fs.copyFileSync(path.join(ROOT, 'src/tools.json'), path.join(DIST, 'agent/tools.json'));
+fs.mkdirSync(path.join(DIST, '.well-known/mcp'), { recursive: true });
+fs.writeFileSync(path.join(DIST, '.well-known/mcp/server-card.json'), JSON.stringify({
+  $schema: 'https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json',
+  version: '1.0',
+  protocolVersion: '2025-06-18',
+  serverInfo: { name: 'blitz-creative', title: 'Blitz Creative', version: '1.0.0' },
+  description: 'Read-only information about Blitz Creative: services, pricing, case studies, contact details and the booking link.',
+  iconUrl: `${SITE}/icon-512.png`,
+  documentationUrl: `${SITE}/llms.txt`,
+  transport: { type: 'streamable-http', endpoint: `${SITE}/mcp/` },
+  capabilities: { tools: { listChanged: false } },
+  authentication: { required: false, schemes: [] },
+  tools: TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: { readOnlyHint: true, openWorldHint: false } })),
+  contact: { email: EMAIL, url: `${SITE}/contact/` },
+}, null, 2));
+
+// ---- .htaccess (replaces public/.htaccess in the final deploy; keeps its rules)
+fs.copyFileSync(path.join(ROOT, 'src/htaccess'), path.join(DIST, '.htaccess'));
+
+console.log('agent layer:', PAGES.length, 'pages with JSON-LD + Markdown, llms.txt, robots.txt, sitemap.xml, MCP server + card');

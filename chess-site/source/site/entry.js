@@ -189,3 +189,49 @@ if (navEl) {
     window.addEventListener('resize', () => { if (window.innerWidth > 860) setMenu(false); });
   }
 }
+
+// ---------------------------------------------------------------------------
+// WebMCP: expose read-only site tools to in-browser agents
+// (navigator.modelContext.registerTool). Same tools as the MCP server at /mcp/.
+// ---------------------------------------------------------------------------
+(function registerWebMCP() {
+  const mc = navigator.modelContext;
+  if (!mc || (typeof mc.registerTool !== 'function' && typeof mc.provideContext !== 'function')) return;
+  let dataP = null;
+  const data = () => (dataP ||= fetch('/agent/site.json').then((r) => r.json()));
+  const result = (obj) => ({ content: [{ type: 'text', text: JSON.stringify(obj, null, 2) }], structuredContent: obj });
+  const fail = (msg) => ({ content: [{ type: 'text', text: msg }], isError: true });
+  const tools = [
+    { name: 'list_services', description: 'List every service Blitz Creative offers, with summary, starting price, timeline and page URL.',
+      inputSchema: { type: 'object', properties: {} },
+      annotations: { readOnlyHint: true },
+      async execute() { const d = await data(); return result({ services: d.services.map(({ slug, name, summary, price, timeline, url }) => ({ slug, name, summary, price, timeline, url })) }); } },
+    { name: 'get_service', description: "Full details for one service (what's included, process, pricing, FAQs). Use a slug from list_services.",
+      inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'Service slug, e.g. ai-solutions' } }, required: ['slug'] },
+      annotations: { readOnlyHint: true },
+      async execute({ slug } = {}) { const d = await data(); const s = d.services.find((x) => x.slug === slug); return s ? result(s) : fail('Unknown slug. Valid: ' + d.services.map((x) => x.slug).join(', ')); } },
+    { name: 'list_case_studies', description: "List Blitz Creative's case studies. Optional service keyword filter (e.g. 'logo', 'web').",
+      inputSchema: { type: 'object', properties: { service: { type: 'string', description: 'Optional service keyword' } } },
+      annotations: { readOnlyHint: true },
+      async execute({ service = '' } = {}) { const d = await data(); const q = service.toLowerCase(); return result({ caseStudies: d.caseStudies.filter((c) => !q || c.services.join(' ').toLowerCase().includes(q)).map(({ slug, title, client, year, services, summary, url }) => ({ slug, title, client, year, services, summary, url })) }); } },
+    { name: 'get_case_study', description: 'Brief, approach, services and live link for one case study. Use a slug from list_case_studies.',
+      inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'Case study slug' } }, required: ['slug'] },
+      annotations: { readOnlyHint: true },
+      async execute({ slug } = {}) { const d = await data(); const c = d.caseStudies.find((x) => x.slug === slug); return c ? result(c) : fail('Unknown slug. Valid: ' + d.caseStudies.map((x) => x.slug).join(', ')); } },
+    { name: 'get_contact', description: 'Email, free 30-minute call booking link (MS Teams), response time and locations for Blitz Creative.',
+      inputSchema: { type: 'object', properties: {} },
+      annotations: { readOnlyHint: true },
+      async execute() { const d = await data(); return result({ email: d.email, bookCall: d.booking, responseTime: d.responseTime, locations: d.locations, website: d.url }); } },
+    { name: 'open_booking_calendar', description: "Scroll this page to the booking calendar so the visitor can pick a time for a free 30-minute call. Doesn't book anything by itself.",
+      inputSchema: { type: 'object', properties: {} },
+      async execute() {
+        const el = document.getElementById('book');
+        if (el) { el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); return result({ shown: true, bookCall: 'https://cal.com/blitz-creative/30min' }); }
+        return result({ shown: false, bookCall: 'https://cal.com/blitz-creative/30min' });
+      } },
+  ];
+  try {
+    if (typeof mc.registerTool === 'function') tools.forEach((t) => mc.registerTool(t));
+    else mc.provideContext({ tools });
+  } catch (e) { /* agent API unavailable or changed: the site works without it */ }
+})();

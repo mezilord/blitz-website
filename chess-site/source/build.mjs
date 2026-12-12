@@ -25,6 +25,7 @@ await esbuild.build({
 });
 fs.copyFileSync(path.join(ROOT, 'src/site.css'), path.join(DIST, 'assets/site.css'));
 fs.copyFileSync(path.join(ROOT, 'src/logo.svg'), path.join(DIST, 'assets/logo.svg'));
+fs.cpSync(path.join(ROOT, 'src/pieces'), path.join(DIST, 'assets/pieces'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/logo-light.svg'), fs.readFileSync(path.join(ROOT, 'src/logo.svg'), 'utf8').replace('.cls-1{fill:#010101;}', '.cls-1{fill:#f4f2ee;}'));
 fs.copyFileSync(path.join(ROOT, '../demo/fallback.webp'), path.join(DIST, 'assets/fallback.webp'));
 
@@ -74,8 +75,8 @@ const SVC_MENU = [
   ['ai-solutions', 'AI Solutions', 'Knight', 'AI Solutions', 't-ink'],
   ['web-mobile-development', 'Web & Mobile Development', 'Rook', 'Web & Mobile', 't-navy'],
   ['ux-ui-design', 'UX/UI Design', 'Bishop', 'UX/UI Design', 't-char'],
-  ['digital-marketing', 'Digital Marketing', 'Queen', 'Digital Marketing', 't-orange'],
-  ['brand-identity', 'Brand Identity Design', 'King', 'Brand Identity', 't-ember'],
+  ['digital-marketing', 'Digital Marketing', 'Queen', 'Digital Marketing', 't-paper'],
+  ['brand-identity', 'Brand Identity Design', 'King', 'Brand Identity', 't-deep'],
   ['logo-design', 'Logo Design', 'Pawn', 'Logo Design', 't-stone'],
 ];
 const svcBySlug = Object.fromEntries(servicePages.map((s) => [s.slug, s]));

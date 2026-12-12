@@ -185,6 +185,8 @@ if (navEl) {
         pageEl.style.clipPath = `inset(${y}px 0 0 0 round 24px)`;
       }
       drop.inert = false;
+      drop.scrollTop = 0;
+      const row = drop.querySelector('.drop-cards'); if (row) row.scrollLeft = 0;
       root.classList.add('drop-open');
       if (focus) setTimeout(() => { const c = drop.querySelector('.dcard'); c && c.focus({ preventScroll: true }); }, reduced ? 0 : 380);
     } else {
@@ -201,6 +203,7 @@ if (navEl) {
   if (scrim) {
     scrim.addEventListener('click', () => setDrop(false));
     scrim.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    navEl.addEventListener('touchmove', (e) => { if (isOpen) e.preventDefault(); }, { passive: false });
   }
   document.addEventListener('keydown', (e) => {
     if (!isOpen) return;

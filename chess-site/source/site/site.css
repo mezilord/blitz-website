@@ -88,7 +88,7 @@ html.drop-open .dcard:hover { transform:translateY(-6px); transition-delay:0s; b
 .t-ember { --bg-c:#A83C13; --soft:rgba(255,255,255,.78); --dot:rgba(255,255,255,.24); }
 .t-stone { --bg-c:#d9d3c7; --fg:#161616; --soft:rgba(22,22,22,.66); --dot:rgba(22,22,22,.18); }
 .dc-num { grid-column:1; grid-row:1; font:12px ui-monospace, Menlo, monospace; color:var(--soft); }
-.dc-title { grid-column:2; grid-row:1 / 4; align-self:end; justify-self:end; writing-mode:vertical-rl; transform:rotate(180deg); font:600 clamp(20px, 1.85vw, 28px)/1 "Inter Tight", sans-serif; letter-spacing:-.02em; white-space:nowrap; padding-top:2px; margin-bottom:14px; }
+.dc-title { grid-column:2; grid-row:1 / 4; align-self:end; justify-self:end; writing-mode:vertical-rl; transform:rotate(180deg); font:600 clamp(18px, min(1.85vw, 3.1vh), 28px)/1 "Inter Tight", sans-serif; letter-spacing:-.02em; white-space:nowrap; padding-top:2px; margin-bottom:14px; }
 .dc-desc { grid-column:1; grid-row:3; align-self:end; font-size:12px; line-height:1.45; color:var(--soft); margin-bottom:14px; max-width:15ch; }
 .dc-art { grid-column:1 / -1; grid-row:4; margin:0 -14px 0 -16px; display:grid; place-items:center; border-top:1px solid var(--dot);
   background-image:radial-gradient(var(--dot) 1px, transparent 1.4px); background-size:9px 9px; background-position:center; }

@@ -152,42 +152,85 @@ if (slot) {
   } catch (e) { /* fallback card remains */ }
 }
 
-// Header: solid on scroll, Services dropdown (hover + click + keyboard), mobile menu.
+// Header + top-down "page drop" menu. Opening drops the menu panel from the top
+// and slides the page (and the chess canvas behind it) down as one card.
 const navEl = document.querySelector('[data-nav]');
+const drop = document.querySelector('[data-drop]');
+const pageEl = document.querySelector('[data-page]');
 if (navEl) {
+  const root = document.documentElement;
   const onScroll = () => navEl.classList.toggle('scrolled', window.scrollY > 24);
   onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
-  const dd = navEl.querySelector('[data-dd]');
-  const ddBtn = dd && dd.querySelector('.dd-btn');
-  let closeT = 0;
-  const setDD = (open) => { if (!dd) return; dd.toggleAttribute('data-open', open); ddBtn.setAttribute('aria-expanded', String(open)); };
-  if (dd) {
-    const hover = window.matchMedia('(hover: hover)').matches;
-    if (hover) {
-      dd.addEventListener('mouseenter', () => { clearTimeout(closeT); setDD(true); });
-      dd.addEventListener('mouseleave', () => { closeT = setTimeout(() => setDD(false), 160); });
+  const btns = [...document.querySelectorAll('[data-drop-btn]')];
+  const scrim = document.querySelector('[data-drop-scrim]');
+  let isOpen = false, lastFocus = null, endT = 0;
+  const DUR = reduced ? 20 : 820;
+
+  function setDrop(open, { focus = true } = {}) {
+    if (!drop || open === isOpen) return;
+    isOpen = open;
+    clearTimeout(endT);
+    if (open) {
+      lastFocus = document.activeElement;
+      // Anchor the page's transform at the current scroll position so the visible
+      // viewport becomes the card; clip what is above it with rounded corners.
+      const y = window.scrollY;
+      if (pageEl) {
+        pageEl.style.transition = 'none';
+        pageEl.style.transformOrigin = `50% ${y}px`;
+        pageEl.style.clipPath = `inset(${y}px 0 0 0 round 0px)`;
+        void pageEl.offsetWidth;
+        pageEl.style.transition = '';
+        pageEl.style.clipPath = `inset(${y}px 0 0 0 round 24px)`;
+      }
+      drop.inert = false;
+      root.classList.add('drop-open');
+      if (focus) setTimeout(() => { const c = drop.querySelector('.dcard'); c && c.focus({ preventScroll: true }); }, reduced ? 0 : 380);
+    } else {
+      root.classList.remove('drop-open');
+      if (pageEl) pageEl.style.clipPath = `inset(${window.scrollY}px 0 0 0 round 0px)`;
+      drop.inert = true;
+      endT = setTimeout(() => { if (pageEl && !isOpen) { pageEl.style.clipPath = ''; pageEl.style.transformOrigin = ''; } }, DUR);
+      if (focus && lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
     }
-    ddBtn.addEventListener('click', () => setDD(!dd.hasAttribute('data-open')));
-    dd.addEventListener('focusout', (e) => { if (!dd.contains(e.relatedTarget)) setDD(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setDD(false); setMenu(false); } });
-    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setDD(false); });
+    btns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
   }
 
-  const menuBtn = navEl.querySelector('[data-menu-btn]');
-  const menu = document.getElementById('mobile-menu');
-  function setMenu(open) {
-    if (!menu) return;
-    menu.hidden = !open;
-    menuBtn.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('menu-open', open);
-    navEl.classList.toggle('scrolled', open || window.scrollY > 24);
+  btns.forEach((b) => b.addEventListener('click', () => setDrop(!isOpen)));
+  if (scrim) {
+    scrim.addEventListener('click', () => setDrop(false));
+    scrim.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   }
-  if (menuBtn) {
-    menuBtn.addEventListener('click', () => setMenu(menu.hidden));
-    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-    window.addEventListener('resize', () => { if (window.innerWidth > 860) setMenu(false); });
-  }
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); setDrop(false); return; }
+    if (e.key === 'Tab') {
+      // keep focus inside the header + menu while open
+      const f = [...navEl.querySelectorAll('a,button'), ...drop.querySelectorAll('a,button')].filter((el) => el.offsetParent !== null);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  // Links: same-page anchors close the menu first, then scroll once the page is back.
+  document.querySelectorAll('[data-drop] a, [data-drop-close]').forEach((a) => a.addEventListener('click', (e) => {
+    if (!isOpen) return;
+    const url = new URL(a.href, location.href);
+    const samePage = url.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '') && url.hash;
+    if (samePage) {
+      e.preventDefault();
+      setDrop(false, { focus: false });
+      setTimeout(() => {
+        const t = document.querySelector(url.hash);
+        if (t) t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        history.pushState(null, '', url.hash);
+      }, reduced ? 0 : DUR - 120);
+    }
+  }));
+  // Back/forward cache: never restore a page with the menu open.
+  window.addEventListener('pageshow', () => { if (isOpen) setDrop(false, { focus: false }); });
+  window.addEventListener('resize', () => { if (isOpen && pageEl) pageEl.style.transformOrigin = `50% ${window.scrollY}px`; });
 }
 
 // ---------------------------------------------------------------------------

@@ -7,6 +7,7 @@
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pieceIcon } from './src/icons.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.join(ROOT, 'dist');
@@ -24,6 +25,7 @@ await esbuild.build({
 });
 fs.copyFileSync(path.join(ROOT, 'src/site.css'), path.join(DIST, 'assets/site.css'));
 fs.copyFileSync(path.join(ROOT, 'src/logo.svg'), path.join(DIST, 'assets/logo.svg'));
+fs.writeFileSync(path.join(DIST, 'assets/logo-light.svg'), fs.readFileSync(path.join(ROOT, 'src/logo.svg'), 'utf8').replace('.cls-1{fill:#010101;}', '.cls-1{fill:#f4f2ee;}'));
 fs.copyFileSync(path.join(ROOT, '../demo/fallback.webp'), path.join(DIST, 'assets/fallback.webp'));
 
 // ---- real project content from the live site (lib/work.ts)
@@ -69,46 +71,60 @@ const head = (title, desc, base) => `<!DOCTYPE html>
 <body>`;
 
 const SVC_MENU = [
-  ['ai-solutions', 'AI Solutions', 'Knight'],
-  ['web-mobile-development', 'Web & Mobile Development', 'Rook'],
-  ['ux-ui-design', 'UX/UI Design', 'Bishop'],
-  ['digital-marketing', 'Digital Marketing', 'Queen'],
-  ['brand-identity', 'Brand Identity Design', 'King'],
-  ['logo-design', 'Logo Design', 'Pawn'],
+  ['ai-solutions', 'AI Solutions', 'Knight', 'AI Solutions', 't-ink'],
+  ['web-mobile-development', 'Web & Mobile Development', 'Rook', 'Web & Mobile', 't-navy'],
+  ['ux-ui-design', 'UX/UI Design', 'Bishop', 'UX/UI Design', 't-char'],
+  ['digital-marketing', 'Digital Marketing', 'Queen', 'Digital Marketing', 't-orange'],
+  ['brand-identity', 'Brand Identity Design', 'King', 'Brand Identity', 't-ember'],
+  ['logo-design', 'Logo Design', 'Pawn', 'Logo Design', 't-stone'],
 ];
+const svcBySlug = Object.fromEntries(servicePages.map((s) => [s.slug, s]));
+// Top-down "page drop" navigation: the menu drops in from the top as a row of
+// poster cards and the whole page (chess board included) slides down as a card.
+// nav() opens <div class="page">; tail() closes it.
 const nav = (home, base, current = '') => {
-  const svc = SVC_MENU.map(([slug, name, piece]) => `<a href="${base}services/${slug}/index.html"${current === slug ? ' aria-current="page"' : ''}><span>${esc(name)}</span><small>${piece}</small></a>`).join('');
   const link = (href, label, key) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
+  const cards = SVC_MENU.map(([slug, name, piece, short, tone], i) => {
+    const sp = svcBySlug[slug];
+    const desc = sp ? sp.included.slice(0, 3).map((x) => x.title).join(' · ') : '';
+    return `<a class="dcard ${tone}" style="--i:${i}" href="${base}services/${slug}/index.html"${current === slug ? ' aria-current="page"' : ''}>
+        <span class="dc-num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="dc-title">${esc(short)}</span>
+        <span class="dc-desc">${esc(desc)}</span>
+        <span class="dc-art" aria-hidden="true">${pieceIcon(piece)}</span>
+        <span class="sr"> — ${esc(name)}, the ${piece.toLowerCase()}</span>
+      </a>`;
+  }).join('\n      ');
+  const isSvc = SVC_MENU.some(([sl]) => sl === current);
   return `
 <header class="nav" data-nav><div class="shell">
-  <a class="logo" href="${home}" aria-label="Blitz Creative — home"><img src="${base}assets/logo.svg" alt="Blitz Creative" width="60" height="40" /></a>
+  <a class="logo" href="${home}" aria-label="Blitz Creative — home"><img class="logo-d" src="${base}assets/logo.svg" alt="Blitz Creative" width="60" height="40" /><img class="logo-l" src="${base}assets/logo-light.svg" alt="" width="60" height="40" /></a>
   <nav class="links" aria-label="Primary">
-    <div class="dd" data-dd>
-      <button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-services"${SVC_MENU.some(([sl]) => sl === current) ? ' data-current' : ''}>Services <span class="chev" aria-hidden="true"></span></button>
-      <div class="dd-panel" id="dd-services">
-        <div class="dd-grid">${svc}</div>
-        <a class="dd-all" href="${home}#services">All services overview ${arrow}</a>
-      </div>
-    </div>
+    <button class="nav-svc" type="button" data-drop-btn aria-expanded="false" aria-controls="drop"${isSvc ? ' data-current' : ''}>Services <span class="chev" aria-hidden="true"></span></button>
     ${link(`${base}work/index.html`, 'Work', 'work')}
     ${link(`${home}#workflow`, 'Process', 'process')}
     ${link(`${base}about/index.html`, 'About', 'about')}
   </nav>
   <div class="nav-cta">
-    <a class="pill" href="#book">Book a call</a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="pill" href="#book" data-drop-close>Book a call</a>
+    <button class="menu-btn" type="button" data-drop-btn aria-expanded="false" aria-controls="drop"><span class="mb-label" aria-hidden="true"><span>Menu</span><span>Close</span></span><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
   </div>
 </div>
 </header>
-<div class="mobile-menu" id="mobile-menu" hidden>
-  <div class="shell">
-    <p class="mm-label">Services</p>
-    <div class="mm-svc">${svc}</div>
-    <div class="mm-main">${link(`${base}work/index.html`, 'Work', 'work')}${link(`${home}#workflow`, 'Process', 'process')}${link(`${base}about/index.html`, 'About', 'about')}</div>
-    <a class="btn" href="#book" data-menu-close>Book a free call ${arrow}</a>
-    <a class="mail" href="mailto:hello@blitz-creative.com">hello@blitz-creative.com</a>
+<div class="drop" id="drop" data-drop role="dialog" aria-modal="true" aria-label="Site menu" inert>
+  <div class="shell drop-in">
+    <div class="drop-head"><span class="mono">Services</span><a href="${home}#services" data-drop-close>All services overview ${arrow}</a></div>
+    <div class="drop-cards">
+      ${cards}
+    </div>
+    <div class="drop-foot">
+      <nav class="drop-links" aria-label="Menu">${link(`${base}work/index.html`, 'Work', 'work')}${link(`${home}#workflow`, 'Process', 'process')}${link(`${base}about/index.html`, 'About', 'about')}${link(`${base}contact/index.html`, 'Contact', 'contact')}</nav>
+      <div class="drop-cta"><a class="mail" href="mailto:hello@blitz-creative.com">hello@blitz-creative.com</a><a class="btn" href="#book" data-drop-close>Book a free call ${arrow}</a></div>
+    </div>
   </div>
-</div>`;
+</div>
+<button class="drop-scrim" type="button" data-drop-scrim tabindex="-1" aria-hidden="true"></button>
+<div class="page" data-page>`;
 };
 
 const booking = (attrs = '') => `
@@ -160,6 +176,7 @@ const footer = (home, attrs = '') => {
 };
 
 const tail = (variant, base, focus = null) => `
+</div>
 <script>window.BLITZ_PAGE = { variant: "${variant}", assets: "${base}assets/", focus: ${JSON.stringify(focus)} };</script>
 <script src="${base}assets/chess.js?v=${V.js}" defer></script>
 </body>
@@ -297,7 +314,7 @@ ${nav(home, base, sp.slug)}
   <div class="kicker">Services · ${esc(sp.name)}</div>
   <h1>${esc(sp.headline)}</h1>
   <p class="lede">${esc(sp.lead)}</p>
-  <p class="piece-note"><b>The ${esc(sp.piece.toLowerCase())}</b><span>${esc(sp.move)}</span></p>
+  <p class="piece-note"><span class="pn-icon" title="The ${esc(sp.piece.toLowerCase())}">${pieceIcon(sp.piece)}<span class="sr">The ${esc(sp.piece.toLowerCase())}: </span></span><span>${esc(sp.move)}</span></p>
   <div class="stats">${stats.map((x) => `<div class="stat"><small>${esc(x.label)}</small><strong>${esc(x.value)}</strong></div>`).join('')}</div>
   <div class="ctas"><a class="btn" href="#book">Book a free call ${arrow}</a>${work.length ? `<a class="btn ghost" href="#work">See the work</a>` : ''}</div>
 </div></div></header>
@@ -410,7 +427,7 @@ page1('about', 'About — Blitz Creative', 'Blitz Creative is a design and devel
 <section class="sec" style="padding-top:4vh"><div class="shell">
   <div class="lists">
     <div><div class="kicker">Some of our clients</div><ul class="index">${projects.map((p) => `<li><a href="${base}work/${p.slug}/index.html"><span>${esc(p.title)}</span><small>${esc(p.services[0])}</small></a></li>`).join('')}</ul></div>
-    <div><div class="kicker">What we do</div><ul class="index">${servicePages.map((o) => `<li><a href="${base}services/${o.slug}/index.html"><span>${esc(o.name)}</span><small>${esc(o.piece)}</small></a></li>`).join('')}</ul></div>
+    <div><div class="kicker">What we do</div><ul class="index">${servicePages.map((o) => `<li><a href="${base}services/${o.slug}/index.html"><span>${esc(o.name)}</span><span class="ix-icon" title="The ${esc(o.piece.toLowerCase())}">${pieceIcon(o.piece)}</span></a></li>`).join('')}</ul></div>
   </div>
 </div></section>`);
 

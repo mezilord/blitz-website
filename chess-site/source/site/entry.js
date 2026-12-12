@@ -229,7 +229,7 @@ if (navEl) {
     }
   }));
   // Back/forward cache: never restore a page with the menu open.
-  window.addEventListener('pageshow', () => { if (isOpen) setDrop(false, { focus: false }); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && isOpen) setDrop(false, { focus: false }); });
   window.addEventListener('resize', () => { if (isOpen && pageEl) pageEl.style.transformOrigin = `50% ${window.scrollY}px`; });
 }
 

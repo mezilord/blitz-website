@@ -1,0 +1,37 @@
+DirectoryIndex index.html index.php
+Options -Indexes
+ErrorDocument 404 /404.html
+
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
+
+# ---- Agents: serve the Markdown twin of a page when it is asked for
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteCond %{DOCUMENT_ROOT}/$1index.md -f
+  RewriteRule ^(.*/)?$ $1index.md [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Long cache for hashed build assets
+  <FilesMatch "\.(js|css|woff2?|png|jpe?g|svg|webp|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Pages: always revalidate; advertise the agent resources (RFC 8288)
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+    Header merge Vary "Accept"
+    Header set Link "<index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\""
+  </FilesMatch>
+  <FilesMatch "\.md$">
+    Header set Cache-Control "no-cache"
+    Header merge Vary "Accept"
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  </FilesMatch>
+  <FilesMatch "^(llms\.txt|robots\.txt|sitemap\.xml|server-card\.json|site\.json|tools\.json)$">
+    Header set Cache-Control "public, max-age=3600"
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>

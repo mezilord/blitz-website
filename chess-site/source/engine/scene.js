@@ -202,11 +202,13 @@ export function createBlitzChess(userOptions = {}) {
   const light = new THREE.Vector3(-0.62, 0.66, 0.42).normalize(); // key light high, front-left
   const pieces = {};
   const shadows = {};
+  // focusPiece may be one id or a list (e.g. both knights on the AI page)
+  const focusSet = new Set([].concat(opts.focusPiece || opts.heroPiece || []));
   const shadowColor = new THREE.Color('#231e1b');
   for (const p of game.pieces) {
     const isW = p.color === 'w';
     const hero = p.id === opts.heroPiece;
-    const featured = !!opts.focusPiece && p.id === opts.focusPiece && !hero;
+    const featured = !!opts.focusPiece && focusSet.has(p.id) && !hero;
     const pal = hero || featured ? opts.colors.queen : isW ? opts.colors.blitz : opts.colors.opponent;
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -225,7 +227,7 @@ export function createBlitzChess(userOptions = {}) {
     const geo = hero ? geos.Q : featured ? buildDetailGeometry(p.type, Math.round(26000 * Q.density)) : geos[p.type];
     if (featured) mat.uniforms.uSize.value = 1.9 * (isSmall ? 1.15 : 1);
     const obj = new THREE.Points(geo, mat);
-    obj.userData = { ...p, hero, baseQ: new THREE.Quaternion(), palette: pal };
+    obj.userData = { ...p, hero, featured, baseQ: new THREE.Quaternion(), palette: pal };
     if (p.type === 'n') obj.userData.baseQ.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, isW ? Math.PI / 2 : -Math.PI / 2);
     obj.quaternion.copy(obj.userData.baseQ);
     obj.renderOrder = 2;
@@ -351,7 +353,7 @@ export function createBlitzChess(userOptions = {}) {
           const un = o.material.uniforms;
           un.uEmph.value = ply.mate ? sk : ply.check ? Math.max(Math.sin(Math.PI * sk), 0.6 * sk) : Math.sin(Math.PI * sk);
           // trail: queen moves always; captures and checks more quietly
-          const weight = o.userData.hero ? 1 : (ply.captured || ply.check) ? 0.45 : 0;
+          const weight = o.userData.hero || o.userData.featured ? 1 : (ply.captured || ply.check) ? 0.45 : 0;
           if (weight > 0) {
             trailU.uFrom.value.copy(tmpA);
             trailU.uTo.value.copy(tmpB);
@@ -376,7 +378,7 @@ export function createBlitzChess(userOptions = {}) {
       else follow.copy(cur);
     }
     // anticipation: the mating square begins to glow while the queen closes in
-    if (antic > 0.01 && i < TOTAL - 1) {
+    if (antic > 0.01 && i < TOTAL - 1 && queen) {
       setMarker(3, LAST.movers[0].to, 0.7 * antic);
       queen.material.uniforms.uEmph.value = Math.max(queen.material.uniforms.uEmph.value, 0.45 * antic);
     } else setMarker(3, null, 0);
@@ -434,7 +436,7 @@ export function createBlitzChess(userOptions = {}) {
     for (const m of markers) m.material.uniforms.uOpacity.value = 0.5 + 0.5 * dim;
     for (const id in pieces) {
       const o = pieces[id];
-      const solo = id === (opts.focusPiece || opts.heroPiece) ? 1 : 1 - 0.45 * focus;   // supporting cast stays legible
+      const solo = focusSet.has(id) ? 1 : 1 - 0.45 * focus;   // supporting cast stays legible
       o.material.uniforms.uOpacity.value = (0.68 + 0.32 * dim) * solo;
     }
   }
@@ -578,6 +580,19 @@ export function createBlitzChess(userOptions = {}) {
       const [x, z] = squareToXZ(sq);
       const v = new THREE.Vector3(x, y, z).project(camera);
       return { x: (v.x * 0.5 + 0.5) * width, y: (-v.y * 0.5 + 0.5) * height, behind: v.z > 1 };
+    },
+    /**
+     * Screen position (CSS px) of a piece as last rendered, `y` world units above
+     * its base — lets DOM overlays (e.g. agent cursors) ride on a moving piece.
+     */
+    projectPiece(id, y = 0.5) {
+      const o = pieces[id];
+      if (!o) return null;
+      const v = new THREE.Vector3(o.position.x, o.position.y + y, o.position.z).project(camera);
+      return {
+        x: (v.x * 0.5 + 0.5) * width, y: (-v.y * 0.5 + 0.5) * height, behind: v.z > 1,
+        visible: o.visible && o.material.uniforms.uDissolve.value < 0.98,
+      };
     },
     /** QA: board occupancy after resolving a given ply (does not render). */
     snapshotAt(P) { applyPly(P, 0); const snap = this.boardSnapshot(); dirty = true; return snap; },

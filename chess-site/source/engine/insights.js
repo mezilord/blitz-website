@@ -143,7 +143,7 @@ export function createInsights(U, colors) {
     /** Resolve which insight (if any) is visible at ply P and how strongly. */
     update(P, ripple, game, list, reduced) {
       let active = null, k = 0, reveal = 0;
-      if (ripple > 0.02 && P >= game.plies.length) {
+      if (list.length && ripple > 0.02 && P >= game.plies.length) {   // insights off ([]) also turns off the final one
         active = FINAL_INSIGHT;
         const r = ripple;
         k = Math.min(1, r / 0.15) * (1 - Math.min(1, Math.max(0, (r - 0.7) / 0.28)));

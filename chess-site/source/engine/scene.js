@@ -594,6 +594,11 @@ export function createBlitzChess(userOptions = {}) {
         visible: o.visible && o.material.uniforms.uDissolve.value < 0.98,
       };
     },
+    /** Screen position (CSS px) of any world point, for board-plane overlays. */
+    projectPoint(x, y, z) {
+      const v = new THREE.Vector3(x, y, z).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * width, y: (-v.y * 0.5 + 0.5) * height, behind: v.z > 1 };
+    },
     /** QA: board occupancy after resolving a given ply (does not render). */
     snapshotAt(P) { applyPly(P, 0); const snap = this.boardSnapshot(); dirty = true; return snap; },
     refresh() { ScrollTrigger.refresh(); },

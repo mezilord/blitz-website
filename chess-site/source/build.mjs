@@ -8,6 +8,7 @@ import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pieceIcon } from './src/icons.mjs';
+import { buildGame } from '../src/blitz-chess/game.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.join(ROOT, 'dist');
@@ -301,61 +302,110 @@ const PIECES = {
   King: { id: 'wK-e1', square: 'e1', height: 1.6, dir: [0.1, 0.2, 0.97] },
   Pawn: { id: 'wP-a2', square: 'a2', height: 0.95, dir: [-0.92, 0.32, 0.25] },
 };
-// ---- AI Solutions: "The agents' game". Légal's mate, validated by chess.js in
-// the engine. Each White move is made by one of our agent cursors and reveals one
-// offer; Black is played by "Busywork". Plies are 0-based (ply k = move k+1).
+// ---- AI Solutions: "The agents' game". A pinned, scroll-scrubbed scene: six
+// agent cursors play Légal's mate on the 3D board (validated by chess.js).
+// Before each White move, sub-agents test Stockfish's top three options
+// (tools/ai-eval.py → src/ai-eval.json); each move reveals one AI offer.
+// Black is played by "Busywork". Plies are 0-based (ply k = move ⌊k/2⌋+1).
 const AI_MOVES = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'Bg4', 'Nc3', 'g6', 'Nxe5', 'Bxd1', 'Bxf7+', 'Ke7', 'Nd5#'];
 const AI_AGENTS = [
   { key: 'chat', name: 'Chat agent', color: '#E65D24', ink: '#fff' },
-  { key: 'support', name: 'Support agent', color: '#062a3a', ink: '#fff' },
+  { key: 'support', name: 'Support agent', color: '#0b3a50', ink: '#fff' },
   { key: 'docs', name: 'Docs agent', color: '#F58A52', ink: '#161616' },
   { key: 'integrate', name: 'Integration agent', color: '#A83C13', ink: '#fff' },
   { key: 'auto', name: 'Automation agent', color: '#161616', ink: '#fff' },
   { key: 'train', name: 'Training agent', color: '#2f5d73', ink: '#fff' },
 ];
-// [white ply, agent, included-item index, Black's reply line]
-const AI_STEPS = [
-  [0, 'chat', 0, 'The same five questions land in the inbox. Again.'],
-  [2, 'support', 1, 'Enquiries wait overnight for someone to reply.'],
-  [4, 'docs', 3, 'Pins the knight: “we’ve always done it by hand.”'],
-  [6, 'integrate', 4, 'Copy, paste, switch tabs, repeat.'],
-  [8, 'auto', 2, 'Busywork grabs the queen. That was the trap.'],
-  [10, 'train', 5, 'Nowhere left to hide.'],
-];
+// White ply → [agent, included-item index]; mate (ply 12) by the Integration agent's knight
+const AI_WHITE = { 0: ['chat', 0], 2: ['support', 1], 4: ['docs', 3], 6: ['integrate', 4], 8: ['auto', 2], 10: ['train', 5], 12: ['integrate', -1] };
+const AI_REPLY = {
+  1: 'The same five questions land in the inbox. Again.',
+  3: 'Enquiries wait overnight for someone to reply.',
+  5: 'Pins the knight: “we’ve always done it by hand.”',
+  7: 'Copy, paste, switch tabs, repeat. (A mistake.)',
+  9: 'Busywork grabs the queen. That was the trap.',
+  11: 'Nowhere left to hide.',
+};
+// what each agent is doing while it thinks (the activity log)
+const AI_LOGS = {
+  0: ['reading your FAQ and help centre', 'answering a pricing question on the website'],
+  2: ['triaging a ticket that came in overnight', 'drafting a reply for your team to approve'],
+  4: ['pulling totals out of a stack of invoices', 'summarising a contract into one page'],
+  6: ['syncing new leads into your CRM', 'connecting the booking calendar'],
+  8: ['sending follow-ups on schedule', "building this week's report"],
+  10: ['walking your team through the dashboard', 'writing the handover guide'],
+  12: ['every agent on the same square'],
+};
+const AI_NOTE = { 4: 'd4 scores higher; Bc4 sets the trap', 6: 'h3 scores higher; Nc3 keeps the trap set' };
+const AI_ANNOT = { 7: '?', 8: '!', 9: '??' };
+const AI_EVAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ai-eval.json'), 'utf8'));
+const AI_GAME = buildGame(AI_MOVES);
+const AI_PLIES = AI_GAME.plies.map((p, k) => ({ san: AI_MOVES[k], id: p.movers[0].id, from: p.movers[0].from, to: p.movers[0].to }));
+// scroll script, in viewport heights
+const AI_SEGS = (() => {
+  const L = { intro: 0.6, think: 0.62, move: 0.5, black: 0.46, hold: 0.1, finale: 1.15 };
+  const out = []; let o = 0;
+  const push = (type, len, k, cap) => { out.push({ type, o: +o.toFixed(3), len, k, cap }); o += len; };
+  push('intro', L.intro, -1, 'intro');
+  for (let k = 0; k < 12; k += 2) {
+    push('think', L.think, k, `w${k}`); push('move', L.move, k, `w${k}`);
+    push('black', L.black, k + 1, `b${k + 1}`); push('hold', L.hold, k + 1, `b${k + 1}`);
+  }
+  push('think', L.think, 12, 'mate'); push('move', L.move + 0.05, 12, 'mate'); push('finale', L.finale, 13, 'mate');
+  return { list: out, total: +o.toFixed(3) };
+})();
 const sanLabel = (k) => `${Math.floor(k / 2) + 1}${k % 2 ? '…' : '.'} ${AI_MOVES[k]}`;
-const agentTag = (a) => `<span class="ag-tag" style="--c:${a.color};--ci:${a.ink}"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l9.5 6.2-4.3.8-2.2 4.4z"/></svg>${esc(a.name)}</span>`;
+const cursorSvg = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l9.5 6.2-4.3.8-2.2 4.4z"/></svg>';
+const agentTag = (a, attrs = '') => `<span class="ag-tag" style="--c:${a.color};--ci:${a.ink}"${attrs}>${cursorSvg}${esc(a.name)}</span>`;
+const bwTag = (attrs = '') => `<span class="ag-tag bw"${attrs}>${cursorSvg}Busywork</span>`;
+
 const aiGameSection = (sp) => {
   const A = Object.fromEntries(AI_AGENTS.map((a) => [a.key, a]));
-  const steps = AI_STEPS.map(([k, ag, inc, reply], n) => {
-    const it = sp.included[inc];
-    return `<article class="mv">
-    <div class="mv-w" data-chess-plies="${k}-${k + 1}">
-      <div class="mv-meta">${agentTag(A[ag])}<span class="san">${sanLabel(k)}</span></div>
-      <h3>${esc(it.title)}</h3>
-      <p>${esc(it.body)}</p>
-    </div>
-    <div class="mv-b" data-chess-plies="${k + 1}-${k + 2}">
-      <div class="mv-meta"><span class="ag-tag bw"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l9.5 6.2-4.3.8-2.2 4.4z"/></svg>Busywork</span><span class="san">${sanLabel(k + 1)}</span></div>
-      <p>${esc(reply)}</p>
-    </div>
-  </article>`;
-  }).join('\n  ');
+  const caps = [
+    `<div class="cap" data-cap="intro"><div class="mv-meta"><span class="live-dot"></span><span class="san">6 agents online · White to move</span></div><h3>The agents are reading the board.</h3><p>Keep scrolling to play. Every move they make is something we'd build for you.</p></div>`,
+    ...Object.entries(AI_WHITE).filter(([k]) => +k < 12).map(([k, [ag, inc]]) => {
+      const it = sp.included[inc];
+      return `<div class="cap" data-cap="w${k}"><div class="mv-meta">${agentTag(A[ag])}<span class="san">${sanLabel(+k)}</span></div><h3>${esc(it.title)}</h3><p>${esc(it.body)}</p></div>`;
+    }),
+    ...Object.entries(AI_REPLY).map(([k, line]) => `<div class="cap cap-bw" data-cap="b${k}"><div class="mv-meta">${bwTag()}<span class="san">${sanLabel(+k)}${AI_ANNOT[k] || ''}</span></div><p>${esc(line)}</p></div>`),
+    `<div class="cap cap-mate" data-cap="mate"><div class="mv-meta">${agentTag(A.integrate)}<span class="san">7. Nd5#</span></div><h3>Checkmate in seven.</h3><p>Six agents, one result: faster replies, cleaner data and hours back every week. The line is Légal's mate, a trap that has been winning games since the 1700s. The pieces haven't changed. The tools have.</p><div class="ctas"><a class="btn" href="#book">Put our agents to work ${arrow}</a></div></div>`,
+  ];
+  const rows = [];
+  for (let k = 0; k < AI_MOVES.length; k += 2) {
+    const cell = (j) => (j < AI_MOVES.length ? `<span data-k="${j}">${AI_MOVES[j]}${AI_ANNOT[j] || ''}</span>` : '<span></span>');
+    rows.push(`<li><b>${k / 2 + 1}.</b>${cell(k)}${cell(k + 1)}</li>`);
+  }
+  const beats = AI_SEGS.list.filter((g) => g.type === 'move' || g.type === 'black')
+    .map((g) => `<i class="ag-beat" style="top:${(g.o * 100).toFixed(1)}vh;height:${(g.len * 100).toFixed(1)}vh" data-chess-plies="${g.k}-${g.k + 1}" data-chess-window="0,-${g.len}"></i>`).join('');
   return `
-<section class="sec agents" id="agents" data-chess-agents><div class="shell">
-  <div class="head ag-head"><div class="kicker">What's included · The agents' game</div>
+<section class="agents" id="agents" data-chess-agents>
+  <div class="shell ag-intro"><div class="head ag-head"><div class="kicker">What's included · The agents' game</div>
     <h2>Six AI agents. <span class="soft">One game of chess.</span></h2>
-    <p>Scroll to play. Each of our agents makes a move, and every move is something we'd build for you. Their opponent is Busywork.</p>
-    <ul class="ag-roster" aria-label="The agents">${AI_AGENTS.map((a) => `<li>${agentTag(a)}</li>`).join('')}<li><span class="ag-tag bw"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l9.5 6.2-4.3.8-2.2 4.4z"/></svg>Busywork</span></li></ul>
+    <p>Scroll to play. Our agents think a few moves ahead, test their options and make a move. Every move is something we'd build for you. Their opponent is Busywork.</p>
+    <div class="ag-cue" aria-hidden="true"><span></span>Scroll to start the game</div>
+  </div></div>
+  <div class="ag-track" id="ag-track" style="height:${((AI_SEGS.total + 1) * 100).toFixed(1)}vh">
+    ${beats}
+    <div class="ag-stage">
+      <div class="hud-top shell">
+        <div class="hud-l"><span class="hud-k">The agents' game</span><b class="hud-move">Move 1 <span>/ 7</span></b><span class="hud-turn">White to move</span></div>
+        <ul class="hud-roster" aria-label="Players">${AI_AGENTS.map((a) => `<li>${agentTag(a, ` data-agent="${a.key}"`)}</li>`).join('')}<li class="vs">vs</li><li>${bwTag(' data-agent="bw"')}</li></ul>
+      </div>
+      <aside class="hud-eval" aria-label="Evaluation and moves">
+        <div class="ev"><div class="ev-bar"><i></i></div><span class="ev-val">+0.3</span></div>
+        <ol class="ev-moves">${rows.join('')}</ol>
+        <span class="ev-src">Evaluation: Stockfish 19</span>
+      </aside>
+      <div class="hud-cap">${caps.join('\n        ')}</div>
+      <div class="hud-console" aria-hidden="true"><div class="con-h"><i></i><i></i><i></i><span>agents.log</span></div><div class="con-body"></div></div>
+    </div>
   </div>
-  ${steps}
-  <article class="mv mv-mate" data-chess-plies="12-13">
-    <div class="mv-meta">${agentTag(A.integrate)}<span class="san">7. Nd5#</span></div>
-    <h3 class="mate-h">Checkmate in seven.</h3>
-    <p>Six agents, one result: faster replies, cleaner data and hours back every week. The line is Légal's mate, a trap that has been winning games since the 1700s. The pieces haven't changed. The tools have.</p>
-    <div class="ctas"><a class="btn" href="#book">Put our agents to work ${arrow}</a></div>
-  </article>
-</div></section>`;
+</section>`;
 };
+const aiPayload = () => ({
+  moves: AI_MOVES, agents: AI_AGENTS, white: AI_WHITE, plies: AI_PLIES, evals: AI_EVAL.evals, cands: AI_EVAL.cands,
+  logs: AI_LOGS, notes: AI_NOTE, replies: AI_REPLY, segs: AI_SEGS.list, total: AI_SEGS.total,
+});
 const roman = ['I', 'II', 'III', 'IV'];
 for (const sp of servicePages) {
   const base = '/';
@@ -409,7 +459,7 @@ ${work.length ? `
 ${booking()}
 </main>
 ${footer(home)}
-${isAI ? tail('ai', base, PIECES.Knight, { moves: AI_MOVES, agents: AI_AGENTS, steps: AI_STEPS.map(([k, a]) => [k, a]) }) : tail('inner', base, PIECES[sp.piece] || null)}`;
+${isAI ? tail('ai', base, PIECES.Knight, aiPayload()) : tail('inner', base, PIECES[sp.piece] || null)}`;
   fs.mkdirSync(path.join(DIST, 'services', sp.slug), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'services', sp.slug, 'index.html'), html);
 }

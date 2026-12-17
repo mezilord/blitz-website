@@ -83,6 +83,18 @@ export function anchorProgress(el, at, max) {
   return Math.min(1, Math.max(0, y / max));
 }
 
+/**
+ * Anchor to scroll distance through a tall "track" element: `s` viewport
+ * heights after the track's top reaches the top of the viewport. Used by
+ * pinned, scroll-scrubbed scenes that choreograph many shots.
+ */
+export function trackAnchor(selector, s, max) {
+  const el = document.querySelector(selector);
+  if (!el) return null;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  return Math.min(1, Math.max(0, (top + s * window.innerHeight) / max));
+}
+
 function monotone(list, gap = 0.003, cap = 1) {
   if (!list.length) return list;
   list[list.length - 1].p = Math.min(list[list.length - 1].p, cap);
@@ -96,7 +108,9 @@ export function resolveCamera(keys, findSection, max, mobileAmount, plyToP = nul
   const out = [];
   for (const k of keys) {
     // keys anchor either to a section (content) or to a ply (a move — which is itself bound to content)
-    const p = k.ply != null ? (plyToP ? plyToP(k.ply) : null) : anchorProgress(findSection(k.section), k.at, max);
+    const p = k.ply != null ? (plyToP ? plyToP(k.ply) : null)
+      : k.track ? trackAnchor(k.track, k.s, max)
+      : anchorProgress(findSection(k.section), k.at, max);
     if (p === null) continue;
     out.push({ p, v: shotToValues(mobileAmount > 0 ? mobileShot(k, mobileAmount) : k.shot) });
   }

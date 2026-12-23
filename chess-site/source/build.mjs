@@ -1,19 +1,17 @@
-// Builds the multi-page demo site into site/dist:
-//   index.html                      home: the scroll-driven chess game
-//   work/<slug>/index.html          case studies in the new theme (still position)
-//   assets/{chess.js,site.css,fallback.webp,logo.svg}
-//   work/<slug>/*.jpg               project imagery (from the live site's repo)
-// Content (projects, copy) comes from the current Blitz Creative website.
+// Builds blitz-creative.com into chess-site/dist (run by `npm run build`).
+// Every page, its Markdown copy, llms.txt, robots.txt, sitemap.xml, .htaccess and
+// the MCP server come from here. Content lives in lib/work.ts, lib/services.ts,
+// site/legal.json and the copy in this file; project images in public/work/<slug>/.
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pieceIcon } from './src/icons.mjs';
-import { buildGame } from '../src/blitz-chess/game.js';
+import { fileURLToPath } from 'node:url';
+import { pieceIcon } from './site/icons.mjs';
+import { buildGame } from './engine/game.js';
 
-const ROOT = path.dirname(new URL(import.meta.url).pathname);
-const DIST = path.join(ROOT, 'dist');
-const SITE_REPO = '/home/claude/blitz-website';
-const LIVE = 'https://blitz-creative.com';
+const ROOT = path.dirname(fileURLToPath(import.meta.url));   // chess-site/source
+const DIST = path.resolve(ROOT, '../dist');
+const SITE_REPO = path.resolve(ROOT, '../..');                // content: lib/*.ts, public/work
 const CAL = 'https://cal.com/blitz-creative/30min';
 
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -21,14 +19,16 @@ fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 
 // ---- shared assets
 await esbuild.build({
-  entryPoints: [path.join(ROOT, 'src/entry.js')], bundle: true, minify: true, format: 'iife',
-  outfile: path.join(DIST, 'assets/chess.js'), logLevel: 'warning',
+  // `splitting` keeps the page script small; three.js, GSAP and chess.js land in a
+  // separate, content-hashed chunk that loads after first paint.
+  entryPoints: { chess: path.join(ROOT, 'site/entry.js') }, bundle: true, minify: true, format: 'esm', splitting: true,
+  outdir: path.join(DIST, 'assets'), chunkNames: 'chunks/[name]-[hash]', logLevel: 'warning',
 });
-fs.copyFileSync(path.join(ROOT, 'src/site.css'), path.join(DIST, 'assets/site.css'));
-fs.copyFileSync(path.join(ROOT, 'src/logo.svg'), path.join(DIST, 'assets/logo.svg'));
-fs.cpSync(path.join(ROOT, 'src/pieces'), path.join(DIST, 'assets/pieces'), { recursive: true });
-fs.writeFileSync(path.join(DIST, 'assets/logo-light.svg'), fs.readFileSync(path.join(ROOT, 'src/logo.svg'), 'utf8').replace('.cls-1{fill:#010101;}', '.cls-1{fill:#f4f2ee;}'));
-fs.copyFileSync(path.join(ROOT, '../demo/fallback.webp'), path.join(DIST, 'assets/fallback.webp'));
+fs.copyFileSync(path.join(ROOT, 'site/site.css'), path.join(DIST, 'assets/site.css'));
+fs.copyFileSync(path.join(ROOT, 'site/logo.svg'), path.join(DIST, 'assets/logo.svg'));
+fs.cpSync(path.join(ROOT, 'site/pieces'), path.join(DIST, 'assets/pieces'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'assets/logo-light.svg'), fs.readFileSync(path.join(ROOT, 'site/logo.svg'), 'utf8').replace('.cls-1{fill:#010101;}', '.cls-1{fill:#f4f2ee;}'));
+fs.copyFileSync(path.join(ROOT, 'site/fallback.webp'), path.join(DIST, 'assets/fallback.webp'));
 
 // ---- real project content from the live site (lib/work.ts)
 const workJs = await esbuild.transform(fs.readFileSync(path.join(SITE_REPO, 'lib/work.ts'), 'utf8'), { loader: 'ts', format: 'esm' });
@@ -50,7 +50,7 @@ for (const p of projects) {
 // cache-busting: asset URLs carry a content hash so browsers/CDNs never serve stale files
 import crypto from 'node:crypto';
 const hashOf = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(DIST, 'assets', f))).digest('hex').slice(0, 10);
-const V = { css: hashOf('site.css'), js: hashOf('chess.js') };
+const V = { css: hashOf('site.css'), js: hashOf('chess.js'), fallback: hashOf('fallback.webp') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const arrow = '<span class="arrow" aria-hidden="true">→</span>';
@@ -66,8 +66,11 @@ const head = (title, desc, base) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="icon" href="${base}assets/logo.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-icon.png" />
 <link rel="stylesheet" href="${base}assets/site.css?v=${V.css}" />
+<noscript><style>.ag-track{height:auto!important}.ag-stage{position:static;height:auto}.hud-top,.hud-eval,.hud-console,.ag-cue,.cal-inline{display:none}.hud-cap{position:static;width:min(1240px,100% - 2*max(5vw,20px));margin-inline:auto;display:grid;gap:16px}.cap:not(.cap-bw,[data-cap="intro"]){display:block}</style></noscript>
 <!--AGENT-HEAD-->
 </head>
 <body>`;
@@ -153,15 +156,14 @@ const booking = (attrs = '') => `
 </div></div></section>`;
 
 const footer = (home, attrs = '') => {
-  const b = home.replace('index.html', '');
-  const sv = (slug, hash = '') => `${b}services/${slug}/index.html${hash}`;
+  const base = home.replace('index.html', '');
+  const sv = (slug, hash = '') => `${base}services/${slug}/index.html${hash}`;
   const cols = {
     Services: [['Web & Mobile Development', sv('web-mobile-development')], ['AI Solutions', sv('ai-solutions')], ['UX/UI Design', sv('ux-ui-design')], ['Brand Identity', sv('brand-identity')], ['Logo Design', sv('logo-design')]],
     Marketing: [['Social Media', sv('digital-marketing', '#social')], ['SEO', sv('digital-marketing', '#seo')], ['Video Editing', sv('digital-marketing', '#video')], ['Google Business Profile', sv('digital-marketing', '#google-business')]],
-    Company: [['About Us', `${b}about/index.html`], ['Our Work', `${b}work/index.html`], ['Process', `${home}#workflow`], ['Contact', `${b}contact/index.html`]],
-    Legal: [['Privacy Policy', `${b}privacy/index.html`], ['Terms of Service', `${b}terms/index.html`], ['Our Guarantee', `${b}guarantee/index.html`]],
+    Company: [['About Us', `${base}about/index.html`], ['Our Work', `${base}work/index.html`], ['Process', `${home}#workflow`], ['Contact', `${base}contact/index.html`]],
+    Legal: [['Privacy Policy', `${base}privacy/index.html`], ['Terms of Service', `${base}terms/index.html`], ['Our Guarantee', `${base}guarantee/index.html`]],
   };
-  const base = home.replace('index.html', '');
   return `
 <footer${attrs}><div class="shell">
   <div class="fgrid">
@@ -179,8 +181,8 @@ const footer = (home, attrs = '') => {
 
 const tail = (variant, base, focus = null, game = null) => `
 </div>
-<script>window.BLITZ_PAGE = { variant: "${variant}", assets: "${base}assets/", focus: ${JSON.stringify(focus)}${game ? `, game: ${JSON.stringify(game)}` : ''} };</script>
-<script src="${base}assets/chess.js?v=${V.js}" defer></script>
+<script>window.BLITZ_PAGE = { variant: "${variant}", fallback: "${base}assets/fallback.webp?v=${V.fallback}", focus: ${JSON.stringify(focus)}${game ? `, game: ${JSON.stringify(game)}` : ''} };</script>
+<script type="module" src="${base}assets/chess.js?v=${V.js}"></script>
 </body>
 </html>
 `;
@@ -276,7 +278,7 @@ ${nav(home, base, 'work')}
     ${approach ? `<div><div class="kicker">What we did</div><p class="soft">${esc(approach)}</p></div>` : ''}
   </div>
   <div class="gallery">
-    ${p.media.filter((m) => m.type === 'image').map((m, k) => `<figure class="frame"><img src="${path.basename(m.src)}" alt="${esc(m.alt)}" ${k ? 'loading="lazy" ' : ''}decoding="async" /><figcaption>${esc(m.alt)}</figcaption></figure>`).join('\n    ')}
+    ${p.media.filter((m) => m.type === 'image').map((m, k) => `<figure class="frame"><img src="${base}work/${p.slug}/${path.basename(m.src)}" alt="${esc(m.alt)}" ${k ? 'loading="lazy" ' : ''}decoding="async" /><figcaption>${esc(m.alt)}</figcaption></figure>`).join('\n    ')}
   </div>
   <a class="next" href="${base}work/${next.slug}/index.html">
     <div><div class="kicker">Next project</div><h2>${esc(next.title)}</h2><p>${esc(next.summary)}</p><span class="more" style="margin:0">View case study ${arrow}</span></div>
@@ -305,7 +307,7 @@ const PIECES = {
 // ---- AI Solutions: "The agents' game". A pinned, scroll-scrubbed scene: six
 // agent cursors play Légal's mate on the 3D board (validated by chess.js).
 // Before each White move, sub-agents test Stockfish's top three options
-// (tools/ai-eval.py → src/ai-eval.json); each move reveals one AI offer.
+// (tools/ai-eval.py → site/ai-eval.json); each move reveals one AI offer.
 // Black is played by "Busywork". Plies are 0-based (ply k = move ⌊k/2⌋+1).
 const AI_MOVES = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'Bg4', 'Nc3', 'g6', 'Nxe5', 'Bxd1', 'Bxf7+', 'Ke7', 'Nd5#'];
 const AI_AGENTS = [
@@ -338,7 +340,7 @@ const AI_LOGS = {
 };
 const AI_NOTE = { 4: 'd4 scores higher; Bc4 sets the trap', 6: 'h3 scores higher; Nc3 keeps the trap set' };
 const AI_ANNOT = { 7: '?', 8: '!', 9: '??' };
-const AI_EVAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ai-eval.json'), 'utf8'));
+const AI_EVAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/ai-eval.json'), 'utf8'));
 const AI_GAME = buildGame(AI_MOVES);
 const AI_PLIES = AI_GAME.plies.map((p, k) => ({ san: AI_MOVES[k], id: p.movers[0].id, from: p.movers[0].from, to: p.movers[0].to }));
 // scroll script, in viewport heights
@@ -383,6 +385,7 @@ const aiGameSection = (sp) => {
     <h2>Six AI agents. <span class="soft">One game of chess.</span></h2>
     <p>Scroll to play. Our agents think a few moves ahead, test their options and make a move. Every move is something we'd build for you. Their opponent is Busywork.</p>
     <div class="ag-cue" aria-hidden="true"><span></span>Scroll to start the game</div>
+    <ul class="sr">${sp.included.map((it) => `<li>${esc(it.title)}: ${esc(it.body)}</li>`).join('')}</ul>
   </div></div>
   <div class="ag-track" id="ag-track" style="height:${((AI_SEGS.total + 1) * 100).toFixed(1)}vh">
     ${beats}
@@ -488,6 +491,7 @@ page1('work', 'Our Work — Blitz Creative', 'Brand identities, logos and websit
   <div class="ctas"><a class="btn" href="#book">Book a free discovery call ${arrow}</a><a class="btn ghost" href="#projects">See the projects</a></div>
 </div></div></header>
 <section class="sec" id="projects" style="padding-top:2vh"><div class="shell">
+  <h2 class="sr">Projects</h2>
   <div class="work">
     ${projects.map((p) => card(p, base)).join('\n    ')}
   </div>
@@ -499,7 +503,8 @@ const beliefs = [
   ['Speed without shortcuts', 'We work in short rounds and show progress early, so projects move fast without skipping the testing and care that make them last.'],
   ['Everything works together', 'Your logo, website, social channels and tools should feel like one brand. We design each piece with the others in mind.'],
 ];
-page1('about', 'About — Blitz Creative', 'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain. Websites, apps, brands and AI tools built to help you grow.', 'about', (base) => `
+const ABOUT_DESC = 'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain. Websites, apps, brands and AI tools built to help you grow.';
+page1('about', 'About — Blitz Creative', ABOUT_DESC, 'about', (base) => `
 <header class="cs-hero" data-chess-hero><div class="shell"><div class="col">
   <div class="kicker">About Blitz Creative</div>
   <h1>Fast moves. Long‑term thinking.</h1>
@@ -539,7 +544,8 @@ page1('about', 'About — Blitz Creative', 'Blitz Creative is a design and devel
 </div></section>`);
 
 // /contact/
-page1('contact', 'Contact — Blitz Creative', 'Book a free 30-minute call with Blitz Creative or email hello@blitz-creative.com. We reply within 24 hours.', 'contact', () => `
+const CONTACT_DESC = 'Book a free 30-minute call with Blitz Creative or email hello@blitz-creative.com. We reply within 24 hours.';
+page1('contact', 'Contact — Blitz Creative', CONTACT_DESC, 'contact', () => `
 <header class="cs-hero idx-hero" data-chess-hero style="min-height:60vh"><div class="shell"><div class="col">
   <div class="kicker">Contact</div>
   <h1>Let’s talk about your project.</h1>
@@ -547,8 +553,17 @@ page1('contact', 'Contact — Blitz Creative', 'Book a free 30-minute call with 
   <div class="ctas"><a class="btn" href="#book">Pick a time ${arrow}</a></div>
 </div></div></header>`);
 
+// 404 (moved to /404.html further down)
+page1('404', 'Page not found — Blitz Creative', 'This page doesn’t exist.', '', (base) => `
+<header class="cs-hero idx-hero" data-chess-hero><div class="shell"><div class="col">
+  <div class="kicker">Error 404</div>
+  <h1>That square is empty.</h1>
+  <p class="lede">The page you’re looking for has moved or never existed.</p>
+  <div class="ctas"><a class="btn" href="${base}index.html">Back to the homepage ${arrow}</a><a class="btn ghost" href="${base}work/index.html">See our work</a></div>
+</div></div></header>`);
+
 // legal pages
-const legal = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/legal.json'), 'utf8'));
+const legal = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/legal.json'), 'utf8'));
 for (const key of ['privacy', 'terms', 'guarantee']) {
   const L = legal[key];
   page1(key, `${L.title} — Blitz Creative`, L.desc, key, () => `
@@ -580,7 +595,6 @@ const SITE = 'https://blitz-creative.com';
 const EMAIL = 'hello@blitz-creative.com';
 const SAME_AS = ['https://linkedin.com/company/blitzcreativ', 'https://www.instagram.com/blitzcreativ', 'https://www.tiktok.com/@blitzcreativ'];
 const ORG_ID = `${SITE}/#organization`;
-const TODAY = new Date().toISOString().slice(0, 10);
 
 const ORG = {
   '@type': ['Organization', 'ProfessionalService'],
@@ -673,7 +687,7 @@ add('/work/', 'Our Work — Blitz Creative', 'Brand identities, logos and websit
   crumbs(['Work', '/work/']),
 ], ['# Our work', '', 'Projects we’re proud to have built. Websites and brands made to grow businesses.', '', ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}/) (${p.services.join(', ')}): ${p.summary}`)].join(nl), 0.8);
 
-add('/about/', 'About — Blitz Creative', 'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain.', [
+add('/about/', 'About — Blitz Creative', ABOUT_DESC, [
   webpage('AboutPage', '/about/', 'About — Blitz Creative', 'About Blitz Creative.', { mainEntity: { '@id': ORG_ID } }), crumbs(['About', '/about/']),
 ], ['# About Blitz Creative', '', '**Fast moves. Long-term thinking.**', '',
     'Blitz Creative is a design and development studio working with businesses in Canada and Bahrain. We build websites, apps, brands and AI tools that help our clients grow.', '',
@@ -681,7 +695,7 @@ add('/about/', 'About — Blitz Creative', 'Blitz Creative is a design and devel
     '## How we work', '', ...beliefs.map(([t, d]) => `- **${t}**: ${d}`), '',
     '## Where we work', '', '- **Canada**: based in Ontario.', '- **Bahrain**: clients across the Gulf.', '- Remote work with clients anywhere else.'].join(nl), 0.7);
 
-add('/contact/', 'Contact — Blitz Creative', 'Book a free 30-minute call with Blitz Creative or email us. We reply within 24 hours.', [
+add('/contact/', 'Contact — Blitz Creative', CONTACT_DESC, [
   webpage('ContactPage', '/contact/', 'Contact — Blitz Creative', 'Contact Blitz Creative.', { mainEntity: { '@id': ORG_ID } }), crumbs(['Contact', '/contact/']),
 ], ['# Contact Blitz Creative', '', `- Email: [${EMAIL}](mailto:${EMAIL})`, `- Book a free 30-minute call on MS Teams: ${CAL}`, '- We reply within 24 hours.', '- Based in Ontario, Canada; working with clients in Canada, Bahrain and remotely.'].join(nl), 0.8);
 
@@ -690,6 +704,25 @@ for (const key of ['privacy', 'terms', 'guarantee']) {
   add(u, `${L.title} — Blitz Creative`, L.desc, [webpage('WebPage', u, L.title, L.desc), crumbs([L.title, u])],
     [`# ${L.title}`, '', `_${L.updated.replace('Last updated', 'Last updated ')}_`, '', h2md(L.intro), '', ...L.sections.flatMap((x) => [`## ${x.h}`, '', h2md(x.html), ''])].join(nl), 0.3);
 }
+
+// Local images get a content hash (so the one-year cache can't serve a stale
+// file) and, where missing, their real width/height (so the page doesn't jump).
+const jpegSize = (buf) => {
+  for (let i = 2; i < buf.length;) {
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+};
+const finishImages = (html) => html.replace(/<img ([^>]*?)src="(\/[^"?]+)"([^>]*?)\s*\/?>/g, (tag, pre, src, rest) => {
+  const buf = fs.readFileSync(path.join(DIST, src));
+  const v = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10);
+  const size = !/\swidth=/.test(rest) && /\.jpe?g$/.test(src) ? jpegSize(buf) : null;
+  return `<img ${pre}src="${src}?v=${v}"${rest}${size ? ` width="${size[0]}" height="${size[1]}"` : ''} />`;
+});
+// clean, root-relative links: /x/index.html → /x/ ; /index.html#a → /#a
+const cleanLinks = (html) => html.replace(/(href=")([^"]*?)index\.html/g, '$1$2');
 
 // ---- inject head tags, clean links, write Markdown twins
 const outFile = (u) => path.join(DIST, u, 'index.html');
@@ -712,10 +745,15 @@ for (const pg of PAGES) {
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': pg.graph }).replace(/</g, '\\u003c')}</script>`,
   ].join('\n');
   html = html.replace('<!--AGENT-HEAD-->', tags);
-  // clean, root-relative links: /x/index.html → /x/ ; /index.html#a → /#a
-  html = html.replace(/(href=")([^"]*?)index\.html/g, '$1$2');
-  fs.writeFileSync(f, html);
+  fs.writeFileSync(f, finishImages(cleanLinks(html)));
   fs.writeFileSync(path.join(DIST, pg.u, 'index.md'), `${pg.md}\n\n${mdFooter}\n`);
+}
+
+// ---- 404 (served by ErrorDocument at any URL, so everything in it is root-relative)
+{
+  const html = fs.readFileSync(path.join(DIST, '404/index.html'), 'utf8').replace('<!--AGENT-HEAD-->', '<meta name="robots" content="noindex" />');
+  fs.writeFileSync(path.join(DIST, '404.html'), finishImages(cleanLinks(html)));
+  fs.rmSync(path.join(DIST, '404'), { recursive: true });
 }
 
 // ---- llms.txt
@@ -734,7 +772,7 @@ fs.writeFileSync(path.join(DIST, 'robots.txt'), [
   '# Blitz Creative — crawl policy', '# Content Signals (https://contentsignals.org): search and AI answers welcome; no model training.',
   'User-agent: *', 'Content-Signal: search=yes, ai-input=yes, ai-train=no', 'Allow: /', '',
   `Sitemap: ${SITE}/sitemap.xml`, '# Agent summary: ' + SITE + '/llms.txt', ''].join(nl));
-fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((pg) => `  <url><loc>${SITE}${pg.u}</loc><lastmod>${TODAY}</lastmod><priority>${pg.priority.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((pg) => `  <url><loc>${SITE}${pg.u}</loc><priority>${pg.priority.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`);
 
 // ---- shared data for WebMCP (browser) and the MCP server
 const siteData = {
@@ -751,9 +789,9 @@ fs.writeFileSync(path.join(DIST, 'agent/site.json'), JSON.stringify(siteData, nu
 
 // ---- MCP server (read-only, stateless Streamable HTTP in PHP) + Server Card
 fs.mkdirSync(path.join(DIST, 'mcp'), { recursive: true });
-fs.copyFileSync(path.join(ROOT, 'src/mcp.php'), path.join(DIST, 'mcp/index.php'));
-const TOOLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tools.json'), 'utf8'));
-fs.copyFileSync(path.join(ROOT, 'src/tools.json'), path.join(DIST, 'agent/tools.json'));
+fs.copyFileSync(path.join(ROOT, 'site/mcp.php'), path.join(DIST, 'mcp/index.php'));
+const TOOLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/tools.json'), 'utf8'));
+fs.copyFileSync(path.join(ROOT, 'site/tools.json'), path.join(DIST, 'agent/tools.json'));
 fs.mkdirSync(path.join(DIST, '.well-known/mcp'), { recursive: true });
 fs.writeFileSync(path.join(DIST, '.well-known/mcp/server-card.json'), JSON.stringify({
   $schema: 'https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json',
@@ -770,7 +808,7 @@ fs.writeFileSync(path.join(DIST, '.well-known/mcp/server-card.json'), JSON.strin
   contact: { email: EMAIL, url: `${SITE}/contact/` },
 }, null, 2));
 
-// ---- .htaccess (replaces public/.htaccess in the final deploy; keeps its rules)
-fs.copyFileSync(path.join(ROOT, 'src/htaccess'), path.join(DIST, '.htaccess'));
+// ---- .htaccess (replaces public/.htaccess in the final deploy)
+fs.copyFileSync(path.join(ROOT, 'site/htaccess'), path.join(DIST, '.htaccess'));
 
 console.log('agent layer:', PAGES.length, 'pages with JSON-LD + Markdown, llms.txt, robots.txt, sitemap.xml, MCP server + card');

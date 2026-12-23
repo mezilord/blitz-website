@@ -1,11 +1,10 @@
-// Shared page script for the demo site: particle-chess background, the hero's
+// Shared page script: particle-chess background, the hero's
 // rotating word, and the Cal.com inline booking (with a designed fallback).
-import { agentsStage, agentsCamera } from './agents-stage.js';
-import { loadBlitzChess } from '../../src/blitz-chess/index.js';
-import { DEFAULT_CAMERA } from '../../src/blitz-chess/choreography.js';
-import { squareToXZ } from '../../src/blitz-chess/game.js';
+import { agentsStage, agentsCamera, sqXZ } from './agents-stage.js';
+import { loadBlitzChess } from '../engine/index.js';
+import { DEFAULT_CAMERA } from '../engine/choreography.js';
 
-const page = window.BLITZ_PAGE || { variant: 'home', assets: 'assets/' };
+const page = window.BLITZ_PAGE || { variant: 'home', fallback: '/assets/fallback.webp' };
 const params = new URLSearchParams(location.search);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -39,7 +38,7 @@ const HOME_CAMERA = DEFAULT_CAMERA.map((k, i, a) => {
 // Service pages: close on that service's own piece in the winning position
 // (in the opening position: rook h1, knight g1, bishop f1, queen d1, king e1, pawn a2).
 function focusCamera({ square, height, dir = [0.3, 0.2, 0.93] }) {
-  const [x, z] = squareToXZ(square);
+  const [x, z] = sqXZ(square);
   const t = [x, height * 0.5, z];
   const d = height * 2.75 + 0.95;
   const n = Math.hypot(...dir);
@@ -67,7 +66,7 @@ loadBlitzChess({
   focusPiece: aiGame ? ['wN-g1', 'wN-b1'] : page.focus ? page.focus.id : null,
   ...(aiGame ? { moves: page.game.moves, insights: [] } : {}),
   sections: home ? undefined : { hero: '[data-chess-hero]', footer: 'footer' },
-  fallbackImage: page.assets + 'fallback.webp',
+  fallbackImage: page.fallback,
   debug: params.has('debug'),
   adaptiveResolution: !params.has('noadapt'),
   ...(params.has('scrub') ? { scrub: params.get('scrub') === '0' ? true : +params.get('scrub') } : {}),
@@ -76,7 +75,15 @@ loadBlitzChess({
 }).then((api) => {
   window.__blitzChess = api;
   document.documentElement.dataset.chess = api ? 'live' : 'fallback';
-  if (api && aiGame) agentsStage(api, page.game, { reduced });
+  if (!api) return;
+  if (aiGame) agentsStage(api, page.game, { reduced });
+  api.canvas.addEventListener('blitzchess:contextlost', () => {
+    const track = document.getElementById('ag-track');
+    const r = track && track.getBoundingClientRect();
+    document.documentElement.dataset.chess = 'fallback';
+    // mid-game: the pinned scene collapses to a list, so keep the reader on it
+    if (r && r.top < 0 && r.bottom > 0) track.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
 });
 
 
@@ -154,7 +161,7 @@ if (slot) {
         },
       },
     });
-  } catch (e) { /* fallback card remains */ }
+  } catch { /* fallback card remains */ }
 }
 
 // Header + top-down "page drop" menu. Opening drops the menu panel from the top
@@ -284,5 +291,5 @@ if (navEl) {
   try {
     if (typeof mc.registerTool === 'function') tools.forEach((t) => mc.registerTool(t));
     else mc.provideContext({ tools });
-  } catch (e) { /* agent API unavailable or changed: the site works without it */ }
+  } catch { /* agent API unavailable or changed: the site works without it */ }
 })();

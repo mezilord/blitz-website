@@ -20,9 +20,9 @@ if ($method !== 'POST') {
 }
 
 $site  = json_decode(@file_get_contents(__DIR__ . '/../agent/site.json'), true) ?: [];
-$tools = json_decode(@file_get_contents(__DIR__ . '/../agent/tools.json'), true) ?: [];
-foreach ($tools as &$t) { $t['annotations'] = ['readOnlyHint' => true, 'openWorldHint' => false]; }
-unset($t);
+// decoded as objects, so an empty "properties": {} stays {} (an array would be an invalid schema)
+$tools = json_decode(@file_get_contents(__DIR__ . '/../agent/tools.json')) ?: [];
+foreach ($tools as $t) $t->annotations = ['readOnlyHint' => true, 'openWorldHint' => false];
 
 $SUPPORTED = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -32,6 +32,7 @@ function text_result($data) {
 function tool_error($msg) { return ['content' => [['type' => 'text', 'text' => $msg]], 'isError' => true]; }
 
 function call_tool($name, $args, $site) {
+  $args = is_array($args) ? array_filter($args, 'is_string') : [];   // every tool argument is a string
   $services = $site['services'] ?? [];
   $cases = $site['caseStudies'] ?? [];
   switch ($name) {
@@ -59,6 +60,7 @@ function call_tool($name, $args, $site) {
 }
 
 function handle($msg, $site, $tools, $SUPPORTED) {
+  if (!is_array($msg) || !is_string($msg['method'] ?? null)) return ['jsonrpc' => '2.0', 'id' => null, 'error' => ['code' => -32600, 'message' => 'Invalid Request']];
   $id = $msg['id'] ?? null;
   $m = $msg['method'] ?? '';
   $isNotification = !array_key_exists('id', $msg);
@@ -78,7 +80,7 @@ function handle($msg, $site, $tools, $SUPPORTED) {
     case 'ping': return $ok(new stdClass());
     case 'tools/list': return $ok(['tools' => $tools]);
     case 'tools/call':
-      $r = call_tool($msg['params']['name'] ?? '', $msg['params']['arguments'] ?? [], $site);
+      $r = is_string($msg['params']['name'] ?? null) ? call_tool($msg['params']['name'], $msg['params']['arguments'] ?? [], $site) : null;
       return $r === null ? $err(-32602, 'Unknown tool') : $ok($r);
     case 'resources/list': return $ok(['resources' => []]);
     case 'prompts/list': return $ok(['prompts' => []]);

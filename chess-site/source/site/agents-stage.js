@@ -147,6 +147,8 @@ export function agentsStage(api, cfg, { reduced = false } = {}) {
   }
   LOG.sort((a, b) => a.s - b.s);
   let logSig = '';
+  // agent colours lifted towards white so the names read on the dark log
+  const onDark = (hex) => `rgb(${[1, 3, 5].map((i) => Math.round(mix(parseInt(hex.slice(i, i + 2), 16), 255, 0.5))).join(',')})`;
   const escH = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
   // ---- geometry -------------------------------------------------------------
@@ -210,7 +212,7 @@ export function agentsStage(api, cfg, { reduced = false } = {}) {
 
   const place = (c, p, op, cls = {}) => {
     if (!p || op <= 0.01) { c.el.style.opacity = 0; return; }
-    const vw = window.innerWidth, vh = window.innerHeight, sc = small() ? 0.62 : 1;
+    const vw = window.innerWidth, vh = window.innerHeight;
     p = { x: clamp(p.x, 8, vw - (small() ? 90 : 300)), y: clamp(p.y, hudBottom, vh - 30) };
     c.pos = c.pos && !reduced && !cls.snap ? lerpP(c.pos, p, cls.k ?? 0.18) : { ...p };
     c.el.style.transform = `translate3d(${c.pos.x.toFixed(1)}px, ${c.pos.y.toFixed(1)}px, 0)`;
@@ -223,6 +225,7 @@ export function agentsStage(api, cfg, { reduced = false } = {}) {
 
   // ---- frame ----------------------------------------------------------------
   function frame(now) {
+    if (root.dataset.chess === 'fallback') { layer.remove(); return; }   // graphics context lost
     requestAnimationFrame(frame);
     const vh = window.innerHeight;
     // stage position (viewport heights into the track), from the engine's smoothed scroll
@@ -265,7 +268,7 @@ export function agentsStage(api, cfg, { reduced = false } = {}) {
       const html = vis.map((l, i) => {
         const typed = i === vis.length - 1 && !reduced ? Math.ceil(clamp((S - l.s) / 0.07) * l.text.length) : l.text.length;
         const cls = l.ok ? 'ok' : l.note ? 'note' : l.bw ? 'bw' : l.mono ? 'cand' : '';
-        return `<div class="ln ${cls}"><b style="color:${l.who.color === '#161616' ? '#cfcac2' : l.who.color}">${escH(l.who.name.replace(' agent', ''))}</b><span>${escH(l.text.slice(0, typed))}${typed < l.text.length ? '<i class="caret"></i>' : ''}</span></div>`;
+        return `<div class="ln ${cls}"><b style="color:${onDark(l.who.color)}">${escH(l.who.name.replace(' agent', ''))}</b><span>${escH(l.text.slice(0, typed))}${typed < l.text.length ? '<i class="caret"></i>' : ''}</span></div>`;
       }).join('');
       if (html !== logSig) { logSig = html; hud.con.innerHTML = html || '<div class="ln cand"><span>waiting for the first move…</span></div>'; }
     }
@@ -319,7 +322,7 @@ export function agentsStage(api, cfg, { reduced = false } = {}) {
       // where it rests: beside the next piece it will move, else the last one
       const nextK = a.plies.find((k) => k + 1 > P);
       const prevK = [...a.plies].reverse().find((k) => k < P);
-      const restId = plies[nextK != null && (prevK == null || nextK - P < 3) ? nextK : prevK ?? nextK].movers?.[0]?.id ?? plies[nextK ?? prevK].id;
+      const restId = plies[nextK != null && (prevK == null || nextK - P < 3) ? nextK : prevK ?? nextK].id;
       let p = near(restId, OFF[a.key], sc), op = p && p.ok ? 1 : 0, grab = false, k = 0.16;
       setLabel(a, a.name);
       // intro: cursors leave their roster chips and fly onto the board

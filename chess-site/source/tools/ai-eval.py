@@ -1,5 +1,11 @@
-import chess, chess.engine, json
-SF=["node","/home/claude/sf/node_modules/stockfish/bin/stockfish-19-lite-single.js"]
+"""Stockfish evaluations for the AI Solutions game (every position, plus White's top three moves).
+
+  pip install chess
+  npm i --prefix /tmp/sf stockfish
+  python3 ai-eval.py "node /tmp/sf/node_modules/stockfish/bin/stockfish-19-lite-single.js" > ../site/ai-eval.json
+"""
+import chess, chess.engine, json, shlex, sys
+SF=shlex.split(sys.argv[1]) if len(sys.argv)>1 else ["stockfish"]
 san='e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#'.split()
 eng=chess.engine.SimpleEngine.popen_uci(SF)
 b=chess.Board(); out={'evals':[], 'cands':{}}

@@ -134,7 +134,7 @@ export function createTextMask(selector) {
       const rects = [];
       for (const el of els) {
         const r = el.getBoundingClientRect();
-        if (r.bottom < -40 || r.top > vh + 40 || r.width === 0) continue;
+        if (r.bottom < -40 || r.top > vh + 40 || r.width < 2) continue;   // hidden or screen-reader-only
         rects.push(r);
       }
       const s = rects.map((r) => `${r.left | 0},${r.top | 0},${r.width | 0},${r.height | 0}`).join('|') + vw + 'x' + vh;

@@ -4,8 +4,9 @@
  * To add a project:
  *  1. Put its images in /public/work/<slug>/ (jpg/png/webp, ~1600px wide).
  *  2. Add an entry to `projects` below.
- *  3. Tag it with one or more `categories` so it shows under the right
- *     service card on the homepage.
+ *  3. Tag it with one or more `categories` so it shows as related work on
+ *     the right service page.
+ *  4. Push to main: the build regenerates every page from this file.
  *
  * Anything with `placeholder: true` is sample content and should be
  * replaced (or deleted) before it goes live.

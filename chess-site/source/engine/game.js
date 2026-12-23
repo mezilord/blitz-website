@@ -55,7 +55,7 @@ export function buildGame(sanList = GAME_SAN) {
     let mv;
     try {
       mv = chess.move(san);
-    } catch (e) {
+    } catch {
       throw new Error(`[blitz-chess] Illegal move "${san}" at ply ${plies.length + 1}`);
     }
     const movers = [];

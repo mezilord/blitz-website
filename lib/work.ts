@@ -80,7 +80,7 @@ export const projects: Project[] = [
   },
   {
     slug: "northerntech-solutions",
-    title: "Northerntech Solutions",
+    title: "Northern Tech Solutions",
     client: "Northern Tech Solutions",
     year: "2025",
     services: ["Logo Design", "Web Design", "Development"],
@@ -100,8 +100,8 @@ export const projects: Project[] = [
   },
   {
     slug: "world-of-antiques",
-    title: "World of Antiques",
-    client: "WorldsOfAntiques.com",
+    title: "Worlds of Antiques",
+    client: "Worlds of Antiques",
     year: "2025",
     services: ["Web Design", "Development"],
     categories: ["web"],
@@ -112,7 +112,7 @@ export const projects: Project[] = [
     ],
     cover: "/work/world-of-antiques/home.jpg",
     media: [
-      img("world-of-antiques", "home.jpg", "World of Antiques homepage"),
+      img("world-of-antiques", "home.jpg", "Worlds of Antiques homepage"),
       img("world-of-antiques", "collection.jpg", "Collection categories"),
     ],
     liveUrl: "https://worldsofantiques.com/",

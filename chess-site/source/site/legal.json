@@ -2,7 +2,7 @@
   "privacy": {
     "title": "Privacy Policy",
     "desc": "How Blitz Creative collects, uses and protects your personal information.",
-    "updated": "Last updated November 18, 2026",
+    "updated": "Last updated December 23, 2026",
     "intro": "<p>Blitz Creative (“we”, “us”) is a design and development studio working with clients in Canada and Bahrain. This policy explains what personal information we collect through blitz-creative.com and our services, how we use it, and the choices you have.</p>",
     "sections": [
       {
@@ -23,7 +23,7 @@
       },
       {
         "h": "Cookies and embedded content",
-        "html": "<p>Our website does not use advertising cookies. Some pages include content from other sites, such as the Cal.com booking calendar and live previews of our clients' websites. Those sites may set their own cookies, which are covered by their own privacy policies.</p>"
+        "html": "<p>Our website does not use advertising cookies. Our pages include the Cal.com booking calendar, which may set its own cookies. Those are covered by Cal.com's own privacy policy.</p>"
       },
       {
         "h": "How long we keep it",
@@ -91,7 +91,7 @@
       },
       {
         "h": "Using this website",
-        "html": "<p>The content on this website belongs to Blitz Creative unless stated otherwise. Client websites shown in our live previews belong to their owners and are shown as examples of our work.</p>"
+        "html": "<p>The content on this website belongs to Blitz Creative unless stated otherwise. Client logos and website images shown in our portfolio belong to their owners and are shown as examples of our work.</p>"
       },
       {
         "h": "Governing law",

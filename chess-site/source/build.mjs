@@ -208,13 +208,18 @@ const tail = (variant, base, focus = null, game = null) => `
 `;
 
 // ---- home
-const svcSlug = { 'AI Solutions': 'ai-solutions', 'Web & Mobile Development': 'web-mobile-development', 'UX/UI Design': 'ux-ui-design', 'Digital Marketing': 'digital-marketing' };
+const svcSlug = { 'AI Solutions': 'ai-solutions', 'Web & Mobile Development': 'web-mobile-development', 'UX/UI Design': 'ux-ui-design', 'Digital Marketing': 'digital-marketing', 'Brand Identity Design': 'brand-identity', 'Logo Design': 'logo-design' };
 const services = [
   ['AI Solutions', 'Intelligent automation for your business. Customer support agents, chatbots, AI-powered workflows, and custom integrations that save time and boost efficiency.'],
   ['Web & Mobile Development', 'Custom websites, web applications, and native mobile apps for iOS and Android. From landing pages to complex platforms, we build fast, responsive, and scalable solutions.'],
   ['UX/UI Design', 'User-centered design that converts. From wireframes to polished interfaces, we create beautiful experiences backed by research and proven design principles.'],
   ['Digital Marketing', 'Grow your brand online with social media management, SEO optimization, video editing, content creation, and Google Business Profile management.'],
+  ['Brand Identity Design', 'A brand people recognise. Strategy, logo, colour, typography, and clear guidelines that keep your business consistent everywhere it shows up.'],
+  ['Logo Design', 'A distinctive mark built around your story, not a template. Delivered in every format you need for print, web, and social.'],
 ];
+// The first eight plies of the home game, shared across the six services in whole
+// moves, so no piece is ever left hanging in mid-air between two rows.
+const SVC_PLIES = [0, 2, 3, 4, 6, 7, 8];
 const steps = [
   ['Connect with us', 'Reach out through our contact form or schedule a call. We’ll discuss your vision and goals.'],
   ['Define requirements', 'We dive deep into your project needs, target audience, and business objectives to create a clear roadmap.'],
@@ -242,7 +247,7 @@ ${nav('/index.html', '/', 'home')}
 <section id="services" class="sec"><div class="shell">
   <div class="head"><div class="kicker">Services</div><h2>Full-service creative. <span class="soft">From concept to launch.</span></h2></div>
   <div class="list">
-    ${services.map(([t, d], i) => `<div class="row" data-chess-plies="${i * 2}-${i * 2 + 2}"><span class="n">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><a class="learn" href="services/${svcSlug[t]}/index.html">Learn more ${arrow}</a></div>`).join('\n    ')}
+    ${services.map(([t, d], i) => `<div class="row" data-chess-plies="${SVC_PLIES[i]}-${SVC_PLIES[i + 1]}"><span class="n">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><a class="learn" href="services/${svcSlug[t]}/index.html">Learn more ${arrow}</a></div>`).join('\n    ')}
   </div>
 </div></section>
 
@@ -662,7 +667,7 @@ add('/', 'Blitz Creative — Design + Development Studio', 'Full-service design 
   [`# Blitz Creative — Design + Development Studio`, '',
    'We help you design, develop, deliver and grow. From stunning websites to AI-powered solutions, we bring your vision to life. Full-service design and development that delivers results.', '',
    '## Services', '', ...services.map(([t, d]) => `- **[${t}](${SITE}/services/${svcSlug[t]}/)**: ${d}`),
-   `- **[Brand Identity Design](${SITE}/services/brand-identity/)** and **[Logo Design](${SITE}/services/logo-design/)**`, '',
+   '',
    '## How we work', '', ...steps.map(([t, d], i) => `${i + 1}. **${t}**: ${d}`), '',
    '## Selected work', '', ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}/): ${p.summary}`), '',
    '## Contact', '', `- Email: ${EMAIL}`, `- Book a free 30-minute call (MS Teams): ${CAL}`, `- Contact page: ${SITE}/contact/`, '- Response within 24 hours', '',

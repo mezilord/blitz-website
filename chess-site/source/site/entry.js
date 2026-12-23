@@ -24,6 +24,8 @@ const INNER_CAMERA = [
 // the open space below the footer's link columns.
 const HOME_CAMERA = DEFAULT_CAMERA.map((k, i, a) => {
   const shot = { ...k.shot };
+  // six services make a taller list: keep the queen clear of the last rows' copy
+  if (k.section === 'services' && k.at > 0.5) shot.sx = 0.36;
   if (k.section === 'workflow' && k.at < 0.5) {
     // pull back a little so the whole board sits left of the workflow copy
     shot.cam = shot.cam.map((c, j) => shot.target[j] + (c - shot.target[j]) * 1.16);

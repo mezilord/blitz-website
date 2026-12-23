@@ -1,0 +1,8 @@
+# Blitz Creative — crawl policy
+# Content Signals (https://contentsignals.org): search and AI answers welcome; no model training.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: https://blitz-creative.com/sitemap.xml
+# Agent summary: https://blitz-creative.com/llms.txt

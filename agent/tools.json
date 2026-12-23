@@ -1,0 +1,32 @@
+[
+  {
+    "name": "list_services",
+    "title": "List services",
+    "description": "List every service Blitz Creative offers, with a short summary, starting price, typical timeline and page URL.",
+    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+  },
+  {
+    "name": "get_service",
+    "title": "Get service details",
+    "description": "Full details for one service: what's included, the process, pricing, timeline and FAQs. Use a slug from list_services, e.g. 'ai-solutions' or 'web-mobile-development'.",
+    "inputSchema": { "type": "object", "properties": { "slug": { "type": "string", "description": "Service slug from list_services" } }, "required": ["slug"], "additionalProperties": false }
+  },
+  {
+    "name": "list_case_studies",
+    "title": "List case studies",
+    "description": "List Blitz Creative's published case studies (client, services, year, summary, URL). Optionally filter by a service keyword such as 'logo' or 'web'.",
+    "inputSchema": { "type": "object", "properties": { "service": { "type": "string", "description": "Optional keyword to filter by service" } }, "additionalProperties": false }
+  },
+  {
+    "name": "get_case_study",
+    "title": "Get case study",
+    "description": "The brief, approach, services and live link for one case study. Use a slug from list_case_studies.",
+    "inputSchema": { "type": "object", "properties": { "slug": { "type": "string", "description": "Case study slug from list_case_studies" } }, "required": ["slug"], "additionalProperties": false }
+  },
+  {
+    "name": "get_contact",
+    "title": "Get contact and booking details",
+    "description": "How to reach Blitz Creative: email, the link to book a free 30-minute call (MS Teams), response time and locations served.",
+    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+  }
+]

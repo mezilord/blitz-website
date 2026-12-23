@@ -124,12 +124,17 @@ export function createTextMask(selector) {
   tex.generateMipmaps = false;
   let els = [];
   let sig = '';
+  let lastY = -1, lastT = 0;
   const blur = 'filter' in ctx;
 
   return {
     texture: tex,
-    collect() { els = selector ? Array.from(document.querySelectorAll(selector)) : []; sig = ''; },
+    collect() { els = selector ? Array.from(document.querySelectorAll(selector)) : []; sig = ''; lastY = -1; },
     update() {
+      // measuring every text block is the costly part: do it while scrolling, else 4× a second
+      const t = performance.now();
+      if (window.scrollY === lastY && t - lastT < 250) return false;
+      lastY = window.scrollY; lastT = t;
       const vw = window.innerWidth, vh = window.innerHeight;
       const rects = [];
       for (const el of els) {

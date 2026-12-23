@@ -1,5 +1,4 @@
-import type { SceneKind } from "@/components/services/iso-scene";
-import type { ServiceKey } from "@/lib/work";
+import type { ServiceKey } from "./work";
 
 export type ServicePage = {
   slug: string;
@@ -8,7 +7,6 @@ export type ServicePage = {
   piece: string;
   /** One line connecting the piece to the service. */
   move: string;
-  scene: SceneKind;
   headline: string;
   lead: string;
   metaDescription: string;
@@ -22,15 +20,12 @@ export type ServicePage = {
   workHeading?: string;
 };
 
-export const SITE_URL = "https://blitz-creative.com";
-
 export const servicePages: ServicePage[] = [
   {
     slug: "web-mobile-development",
     name: "Web & Mobile Development",
     piece: "Rook",
     move: "The rook moves in straight lines and anchors the board. Good software should too.",
-    scene: "web",
     headline: "Websites and apps built to hold their ground.",
     lead: "Fast, responsive websites, web apps and native mobile apps for iOS and Android, designed around your customers and built to keep working as you grow.",
     metaDescription:
@@ -65,7 +60,6 @@ export const servicePages: ServicePage[] = [
     name: "AI Solutions",
     piece: "Knight",
     move: "The knight is the only piece that jumps. Good automation skips the busywork the same way.",
-    scene: "ai",
     headline: "AI that thinks a few moves ahead for your business.",
     lead: "Customer support agents, chatbots, AI-powered workflows and custom integrations that save your team time and help your customers faster.",
     metaDescription:
@@ -97,7 +91,6 @@ export const servicePages: ServicePage[] = [
     name: "UX/UI Design",
     piece: "Bishop",
     move: "The bishop covers the board on the diagonal. Good design looks at a product from every angle.",
-    scene: "ux",
     headline: "Interfaces designed from every angle.",
     lead: "User-centred design that converts, from wireframes to polished interfaces, backed by research and proven design principles.",
     metaDescription:
@@ -120,7 +113,7 @@ export const servicePages: ServicePage[] = [
     faqs: [
       { q: "Do you only design, or build too?", a: "Both. We can hand designs to your developers, or build them ourselves as part of a website or app project." },
       { q: "What tools do you use?", a: "We design in Figma, so you get editable files and a prototype link you can share with your team." },
-      { q: "How many revisions are included?", a: "It depends on the package. Our Professional website package includes unlimited revisions; your proposal will say exactly what's included." },
+      { q: "How many revisions are included?", a: "It depends on the project. Multi-page websites include unlimited revisions within the agreed scope, and your proposal will say exactly what's included." },
       { q: "Can you improve an app we already have?", a: "Yes. We start with an audit of where users struggle, then prioritise the fixes with the biggest impact." },
     ],
     work: "web",
@@ -131,7 +124,6 @@ export const servicePages: ServicePage[] = [
     name: "Digital Marketing",
     piece: "Queen",
     move: "The queen moves in every direction. So should your marketing.",
-    scene: "marketing",
     headline: "Marketing that reaches in every direction.",
     lead: "Grow your brand online with social media management, SEO, video editing, content creation and Google Business Profile management.",
     metaDescription:
@@ -163,7 +155,6 @@ export const servicePages: ServicePage[] = [
     name: "Brand Identity Design",
     piece: "King",
     move: "Every move on the board protects the king. Every touchpoint should protect your brand.",
-    scene: "brand",
     headline: "A brand everything else can rally around.",
     lead: "Logo, colour, typography and guidelines that make your business look consistent and recognisable everywhere it shows up.",
     metaDescription:
@@ -198,7 +189,6 @@ export const servicePages: ServicePage[] = [
     name: "Logo Design",
     piece: "Pawn",
     move: "A pawn that reaches the far side of the board is promoted. A good logo grows with you.",
-    scene: "logo",
     headline: "A small mark that can become something big.",
     lead: "A distinctive logo built around your story, delivered in every format you need for print, web and social.",
     metaDescription:
@@ -229,9 +219,3 @@ export const servicePages: ServicePage[] = [
     workHeading: "Logos we've designed",
   },
 ];
-
-export function getServicePage(slug: string) {
-  return servicePages.find((s) => s.slug === slug);
-}
-
-export const PROCESS_STAGES = ["Opening", "Middlegame", "Endgame", "Checkmate"] as const;

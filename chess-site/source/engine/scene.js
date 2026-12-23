@@ -528,19 +528,22 @@ export function createBlitzChess(userOptions = {}) {
   function onVisibility() { if (!document.hidden) { lastT = 0; dirty = true; } }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); canvas.dispatchEvent(new CustomEvent('blitzchess:contextlost', { bubbles: true })); });
 
-  let roTimer = 0, lastH = 0;
-  const ro = new ResizeObserver(() => {
-    clearTimeout(roTimer);
-    roTimer = setTimeout(() => {
-      const h = document.documentElement.scrollHeight;
-      if (h !== lastH) { lastH = h; ScrollTrigger.refresh(); }
-    }, 180);
-  });
+  // Re-measure when the page's height changes (e.g. the calendar loads), but never
+  // mid-scroll: ScrollTrigger.refresh() would cancel a smooth scroll in progress.
+  let roTimer = 0, lastH = 0, scrolledAt = 0;
+  const onScroll = () => { scrolledAt = performance.now(); };
+  const remeasure = () => {
+    if (performance.now() - scrolledAt < 200) { roTimer = setTimeout(remeasure, 200); return; }
+    const h = document.documentElement.scrollHeight;
+    if (h !== lastH) { lastH = h; ScrollTrigger.refresh(); }
+  };
+  const ro = new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(remeasure, 180); });
 
   onResize();
   layout();
   if (formStart !== null) U.uForm.value = 0;
   window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   reducedQuery.addEventListener?.('change', onReduced);
@@ -605,7 +608,9 @@ export function createBlitzChess(userOptions = {}) {
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      clearTimeout(roTimer);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', onVisibility);
       reducedQuery.removeEventListener?.('change', onReduced);

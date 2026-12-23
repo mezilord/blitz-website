@@ -22,7 +22,10 @@ To look at it locally: `npm install`, then `npm run preview`.
 | 3D chess engine (three.js, GSAP ScrollTrigger, chess.js) | `chess-site/source/engine/` |
 | Server rules, MCP endpoint | `chess-site/source/site/htaccess`, `mcp.php`, `tools.json` |
 
-`chess-site/source/tools/` re-renders the chess-piece icons and recalculates the game's Stockfish scores. Neither is part of the build.
+Images in `public/work/` are turned into small responsive WebP files by the build. Fonts are self-hosted from npm.
+
+`chess-site/source/tools/` holds occasional scripts that aren't part of the build: link-preview images (`render-og.py`; run it
+after adding a page or changing a headline), chess-piece icons (`render-icons.py`) and the game's Stockfish scores (`ai-eval.py`).
 
 ## For AI agents
 
@@ -31,4 +34,4 @@ plus `llms.txt`, `robots.txt` with a Content-Signal, `sitemap.xml`, `agent/*.jso
 
 ## The previous site
 
-The old Next.js site (`app/`, `components/`) is no longer built or deployed. To go back to it, set `"build": "next build"` in `package.json` and push.
+The old Next.js site was removed in December 2026. Its last version is in Git history at commit `8aabe84`.

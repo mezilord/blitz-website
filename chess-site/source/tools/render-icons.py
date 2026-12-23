@@ -26,7 +26,7 @@ async def main():
             await page.wait_for_function('window.ready', timeout=60000)
             for name, kind in PIECES.items():
                 data = await page.evaluate('k => renderPiece(k)', kind)
-                Image.open(io.BytesIO(base64.b64decode(data.split(',')[1]))).save(OUT / f'{name}.webp', 'WEBP', quality=82, method=6)
+                Image.open(io.BytesIO(base64.b64decode(data.split(',')[1]))).save(OUT / f'{name}.webp', 'WEBP', quality=62, alpha_quality=70, method=6)
             await browser.close()
 
 asyncio.run(main())

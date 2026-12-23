@@ -6,6 +6,8 @@ import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+import sharp from 'sharp';
 import { pieceIcon } from './site/icons.mjs';
 import { buildGame } from './engine/game.js';
 
@@ -18,13 +20,19 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 
 // ---- shared assets
-await esbuild.build({
+const bundle = await esbuild.build({
   // `splitting` keeps the page script small; three.js, GSAP and chess.js land in a
   // separate, content-hashed chunk that loads after first paint.
   entryPoints: { chess: path.join(ROOT, 'site/entry.js') }, bundle: true, minify: true, format: 'esm', splitting: true,
-  outdir: path.join(DIST, 'assets'), chunkNames: 'chunks/[name]-[hash]', logLevel: 'warning',
+  outdir: path.join(DIST, 'assets'), chunkNames: 'chunks/[name]-[hash]', logLevel: 'warning', metafile: true,
 });
-fs.copyFileSync(path.join(ROOT, 'site/site.css'), path.join(DIST, 'assets/site.css'));
+const css = await esbuild.transform(fs.readFileSync(path.join(ROOT, 'site/site.css'), 'utf8'), { loader: 'css', minify: true });
+fs.writeFileSync(path.join(DIST, 'assets/site.css'), css.code);
+// self-hosted fonts (from npm; the file names below match the @font-face rules in site.css)
+fs.mkdirSync(path.join(DIST, 'assets/fonts'));
+for (const f of ['inter', 'inter-tight']) for (const set of ['latin', 'latin-ext']) {
+  fs.copyFileSync(path.resolve(SITE_REPO, `node_modules/@fontsource-variable/${f}/files/${f}-${set}-wght-normal.woff2`), path.join(DIST, `assets/fonts/${f}-${set}.woff2`));
+}
 fs.copyFileSync(path.join(ROOT, 'site/logo.svg'), path.join(DIST, 'assets/logo.svg'));
 fs.cpSync(path.join(ROOT, 'site/pieces'), path.join(DIST, 'assets/pieces'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/logo-light.svg'), fs.readFileSync(path.join(ROOT, 'site/logo.svg'), 'utf8').replace('.cls-1{fill:#010101;}', '.cls-1{fill:#f4f2ee;}'));
@@ -40,16 +48,28 @@ const svcJs = await esbuild.transform(fs.readFileSync(path.join(SITE_REPO, 'lib/
 fs.writeFileSync(tmp, svcJs.code);
 const { servicePages } = await import(tmp + '?v=' + Date.now());
 fs.rmSync(tmp);
+// Project screenshots → WebP at three widths, so each screen downloads only what it
+// needs. (The original JPEGs are published from public/ for JSON-LD and Markdown.)
+const PHOTOS = {};
 for (const p of projects) {
-  const src = path.join(SITE_REPO, 'public/work', p.slug);
-  const dst = path.join(DIST, 'work', p.slug);
-  fs.mkdirSync(dst, { recursive: true });
-  for (const f of fs.readdirSync(src)) fs.copyFileSync(path.join(src, f), path.join(dst, f));
+  fs.mkdirSync(path.join(DIST, 'work', p.slug), { recursive: true });
+  for (const src of new Set([p.cover, ...p.media.map((m) => m.src)])) {
+    const buf = fs.readFileSync(path.join(SITE_REPO, 'public', src));
+    const { width, height } = await sharp(buf).metadata();
+    const stem = src.replace(/\.\w+$/, '') + '-' + crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8);
+    const set = [];
+    for (const w of [640, 1000, 1600].filter((w) => w < width).concat(width)) {
+      if (set.some((x) => x.w === w)) continue;
+      await sharp(buf).resize(w).webp({ quality: 80, effort: 5 }).toFile(path.join(DIST, `${stem}-${w}.webp`));
+      set.push({ w, url: `${stem}-${w}.webp` });
+    }
+    PHOTOS[src] = { width, height, set };
+  }
 }
 
 // cache-busting: asset URLs carry a content hash so browsers/CDNs never serve stale files
-import crypto from 'node:crypto';
 const hashOf = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(DIST, 'assets', f))).digest('hex').slice(0, 10);
+const chunks = Object.keys(bundle.metafile.outputs).map((f) => path.basename(f)).filter((f) => f !== 'chess.js');
 const V = { css: hashOf('site.css'), js: hashOf('chess.js'), fallback: hashOf('fallback.webp') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -63,13 +83,13 @@ const head = (title, desc, base) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-icon.png" />
 <link rel="stylesheet" href="${base}assets/site.css?v=${V.css}" />
+${chunks.map((c) => `<link rel="modulepreload" href="${base}assets/chunks/${c}" fetchpriority="low" />`).join('\n')}
 <noscript><style>.ag-track{height:auto!important}.ag-stage{position:static;height:auto}.hud-top,.hud-eval,.hud-console,.ag-cue,.cal-inline{display:none}.hud-cap{position:static;width:min(1240px,100% - 2*max(5vw,20px));margin-inline:auto;display:grid;gap:16px}.cap:not(.cap-bw,[data-cap="intro"]){display:block}</style></noscript>
 <!--AGENT-HEAD-->
 </head>
@@ -202,8 +222,8 @@ const steps = [
   ['Delivery & launch', 'Final review, revisions, and launch. We ensure everything is perfect before going live.'],
 ];
 
-const card = (p, base) => `<a class="card" href="${base}work/${p.slug}/index.html">
-      <div class="frame"><div class="media"><img src="${base}work/${p.slug}/${path.basename(p.cover)}" alt="${esc(p.title)} — website" loading="lazy" decoding="async" /></div></div>
+const card = (p, base, narrow = false) => `<a class="card" href="${base}work/${p.slug}/index.html">
+      <div class="frame"><div class="media"><img src="${base}work/${p.slug}/${path.basename(p.cover)}" alt="${esc(p.title)} — website" sizes="(max-width: 860px) 90vw, ${narrow ? '400px' : '720px'}" loading="lazy" decoding="async" /></div></div>
       <div class="meta"><h3>${esc(p.title)}</h3><span>${esc(p.services.join(' · '))}</span></div>
       <p class="blurb">${esc(p.summary)}</p>
       <span class="more">View case study ${arrow}</span>
@@ -278,11 +298,11 @@ ${nav(home, base, 'work')}
     ${approach ? `<div><div class="kicker">What we did</div><p class="soft">${esc(approach)}</p></div>` : ''}
   </div>
   <div class="gallery">
-    ${p.media.filter((m) => m.type === 'image').map((m, k) => `<figure class="frame"><img src="${base}work/${p.slug}/${path.basename(m.src)}" alt="${esc(m.alt)}" ${k ? 'loading="lazy" ' : ''}decoding="async" /><figcaption>${esc(m.alt)}</figcaption></figure>`).join('\n    ')}
+    ${p.media.filter((m) => m.type === 'image').map((m, k) => `<figure class="frame"><img src="${base}work/${p.slug}/${path.basename(m.src)}" alt="${esc(m.alt)}" sizes="(max-width: 1380px) 90vw, 1240px" ${k ? 'loading="lazy" ' : ''}decoding="async" /><figcaption>${esc(m.alt)}</figcaption></figure>`).join('\n    ')}
   </div>
   <a class="next" href="${base}work/${next.slug}/index.html">
     <div><div class="kicker">Next project</div><h2>${esc(next.title)}</h2><p>${esc(next.summary)}</p><span class="more" style="margin:0">View case study ${arrow}</span></div>
-    <div class="frame"><div class="media"><img src="${base}work/${next.slug}/${path.basename(next.cover)}" alt="${esc(next.title)} — website" loading="lazy" /></div></div>
+    <div class="frame"><div class="media"><img src="${base}work/${next.slug}/${path.basename(next.cover)}" alt="${esc(next.title)} — website" sizes="(max-width: 860px) 90vw, 520px" loading="lazy" decoding="async" /></div></div>
   </a>
   <a class="all" href="${base}work/index.html">View all projects ${arrow}</a>
 </div></section>
@@ -446,7 +466,7 @@ ${work.length ? `
 <section class="sec" id="work" style="padding-top:4vh"><div class="shell">
   <div class="head"><div class="kicker">Selected work</div><h2>${esc(sp.workHeading || 'Related work')}</h2></div>
   <div class="svwork">
-    ${work.map((p) => card(p, base)).join('\n    ')}
+    ${work.map((p) => card(p, base, true)).join('\n    ')}
   </div>
 </div></section>` : ''}
 
@@ -572,7 +592,7 @@ for (const key of ['privacy', 'terms', 'guarantee']) {
     <aside class="legal-side">
       <div class="kicker">Legal</div>
       <h1>${esc(L.title)}</h1>
-      <p class="small" style="margin-top:14px">${esc(L.updated.replace('Last updated', 'Last updated '))}</p>
+      <p class="small" style="margin-top:14px">${esc(L.updated)}</p>
       <nav class="toc" aria-label="On this page">${L.sections.map((sec, i) => `<a href="#s${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(sec.h)}</a>`).join('')}</nav>
     </aside>
     <div class="legal-body">
@@ -702,27 +722,28 @@ add('/contact/', 'Contact — Blitz Creative', CONTACT_DESC, [
 for (const key of ['privacy', 'terms', 'guarantee']) {
   const L = legal[key], u = `/${key}/`;
   add(u, `${L.title} — Blitz Creative`, L.desc, [webpage('WebPage', u, L.title, L.desc), crumbs([L.title, u])],
-    [`# ${L.title}`, '', `_${L.updated.replace('Last updated', 'Last updated ')}_`, '', h2md(L.intro), '', ...L.sections.flatMap((x) => [`## ${x.h}`, '', h2md(x.html), ''])].join(nl), 0.3);
+    [`# ${L.title}`, '', `_${L.updated}_`, '', h2md(L.intro), '', ...L.sections.flatMap((x) => [`## ${x.h}`, '', h2md(x.html), ''])].join(nl), 0.3);
 }
 
-// Local images get a content hash (so the one-year cache can't serve a stale
-// file) and, where missing, their real width/height (so the page doesn't jump).
-const jpegSize = (buf) => {
-  for (let i = 2; i < buf.length;) {
-    const marker = buf[i + 1];
-    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
-    i += 2 + buf.readUInt16BE(i + 2);
-  }
-  return null;
-};
+// Images: screenshots become responsive WebP with real dimensions (so the page
+// doesn't jump); everything else gets a content hash for the one-year cache.
 const finishImages = (html) => html.replace(/<img ([^>]*?)src="(\/[^"?]+)"([^>]*?)\s*\/?>/g, (tag, pre, src, rest) => {
-  const buf = fs.readFileSync(path.join(DIST, src));
-  const v = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10);
-  const size = !/\swidth=/.test(rest) && /\.jpe?g$/.test(src) ? jpegSize(buf) : null;
-  return `<img ${pre}src="${src}?v=${v}"${rest}${size ? ` width="${size[0]}" height="${size[1]}"` : ''} />`;
+  const ph = PHOTOS[src];
+  if (ph) return `<img ${pre}src="${ph.set[ph.set.length - 1].url}" srcset="${ph.set.map((x) => `${x.url} ${x.w}w`).join(', ')}"${rest} width="${ph.width}" height="${ph.height}" />`;
+  const v = crypto.createHash('sha1').update(fs.readFileSync(path.join(DIST, src))).digest('hex').slice(0, 10);
+  return `<img ${pre}src="${src}?v=${v}"${rest} />`;
 });
 // clean, root-relative links: /x/index.html → /x/ ; /index.html#a → /#a
 const cleanLinks = (html) => html.replace(/(href=")([^"]*?)index\.html/g, '$1$2');
+
+// ---- link previews: site/og/<page>.jpg (1200×630, made by tools/render-og.py).
+// A page without its own image, such as a brand-new case study, uses the homepage's.
+fs.cpSync(path.join(ROOT, 'site/og'), path.join(DIST, 'assets/og'), { recursive: true });
+const ogImage = (u) => {
+  const own = `${u.split('/').filter(Boolean).join('-') || 'home'}.jpg`;
+  const f = fs.existsSync(path.join(DIST, 'assets/og', own)) ? own : 'home.jpg';
+  return `/assets/og/${f}?v=${hashOf('og/' + f)}`;
+};
 
 // ---- inject head tags, clean links, write Markdown twins
 const outFile = (u) => path.join(DIST, u, 'index.html');
@@ -740,8 +761,12 @@ for (const pg of PAGES) {
     `<meta property="og:title" content="${esc(pg.title)}" />`,
     `<meta property="og:description" content="${esc(pg.desc)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
-    `<meta property="og:image" content="${SITE}/icon-512.png" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${SITE}${ogImage(pg.u)}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(pg.title)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': pg.graph }).replace(/</g, '\\u003c')}</script>`,
   ].join('\n');
   html = html.replace('<!--AGENT-HEAD-->', tags);

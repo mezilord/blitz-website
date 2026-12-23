@@ -104,7 +104,7 @@ if (rot && !reduced) {
 // (offline, blocked by a viewer's security policy), the designed card with a
 // direct booking link stays in place.
 const slot = document.querySelector('[data-cal-inline]');
-if (slot) {
+function loadCalendar() {
   const target = slot.querySelector('.cal-inline');
   const ready = () => slot.classList.add('cal-ready');
   new MutationObserver(() => {
@@ -163,6 +163,15 @@ if (slot) {
     });
   } catch { /* fallback card remains */ }
 }
+// It's a heavy third-party app, so it loads only when the visitor is heading for
+// it: two screens away, or as soon as a "Book a call" link is pressed.
+if (slot) {
+  let started = false;
+  const start = () => { if (!started) { started = true; near.disconnect(); loadCalendar(); } };
+  const near = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) start(); }, { rootMargin: '200% 0px' });
+  near.observe(slot);
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest?.('a[href$="#book"], a[href$="#contact"]')) start(); });
+}
 
 // Header + top-down "page drop" menu. Opening drops the menu panel from the top
 // and slides the page (and the chess canvas behind it) down as one card.
@@ -175,6 +184,9 @@ if (navEl) {
   onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
   const btns = [...document.querySelectorAll('[data-drop-btn]')];
+  const menuReady = () => root.classList.add('menu-ready');
+  btns.forEach((b) => ['pointerenter', 'focus'].forEach((t) => b.addEventListener(t, menuReady, { once: true })));
+  window.addEventListener('load', () => setTimeout(menuReady, 2500), { once: true });
   const scrim = document.querySelector('[data-drop-scrim]');
   let isOpen = false, lastFocus = null, endT = 0;
   const DUR = reduced ? 20 : 820;
@@ -196,6 +208,7 @@ if (navEl) {
         pageEl.style.transition = '';
         pageEl.style.clipPath = `inset(${y}px 0 0 0 round 24px)`;
       }
+      menuReady();
       drop.inert = false;
       drop.scrollTop = 0;
       const row = drop.querySelector('.drop-cards'); if (row) row.scrollLeft = 0;

@@ -2,52 +2,16 @@
  * Blitz Creative — portfolio content.
  *
  * To add a project:
- *  1. Put its images in /public/work/<slug>/ (jpg/png/webp, ~1600px wide).
+ *  1. Put its images in /public/work/<slug>/ (jpg, ~1600px wide).
  *  2. Add an entry to `projects` below.
  *  3. Tag it with one or more `categories` so it shows as related work on
  *     the right service page.
  *  4. Push to main: the build regenerates every page from this file.
- *
- * Anything with `placeholder: true` is sample content and should be
- * replaced (or deleted) before it goes live.
  */
 
 export type ServiceKey = "brand" | "logo" | "web";
 
-export type Service = {
-  key: ServiceKey;
-  title: string;
-  delivery: string;
-  description: string;
-};
-
-export const services: Service[] = [
-  {
-    key: "brand",
-    title: "Brand Identity Design",
-    delivery: "3–4 weeks delivery",
-    description:
-      "A complete visual identity — logo, colour, typography and guidelines — so your business looks consistent and recognisable everywhere it shows up.",
-  },
-  {
-    key: "logo",
-    title: "Logo Design",
-    delivery: "1–2 weeks delivery",
-    description:
-      "A distinctive mark built around your story, delivered in every format you need for print, web and social.",
-  },
-  {
-    key: "web",
-    title: "Web Design (UI/UX)",
-    delivery: "2–3 weeks delivery",
-    description:
-      "Fast, responsive websites designed around your customers and built to turn visitors into clients.",
-  },
-];
-
-export type MediaItem =
-  | { type: "image"; src: string; alt: string }
-  | { type: "youtube"; id: string; title: string };
+export type MediaItem = { type: "image"; src: string; alt: string };
 
 export type Project = {
   slug: string;
@@ -64,15 +28,8 @@ export type Project = {
   cover: string;
   /** Full-width media stack on the case-study page, top to bottom. */
   media: MediaItem[];
-  /** Client's live website, opened in the Live demo overlay. */
+  /** Client's live website. */
   liveUrl?: string;
-  /**
-   * Some sites refuse to load inside another page (X-Frame-Options /
-   * CSP frame-ancestors). Set to false for those — the overlay then shows
-   * the cover image with a "Visit site" button instead.
-   */
-  embeddable?: boolean;
-  placeholder?: boolean;
 };
 
 const img = (slug: string, file: string, alt: string): MediaItem => ({
@@ -180,29 +137,3 @@ export const projects: Project[] = [
     liveUrl: "https://blackstripeburgers.com/",
   },
 ];
-
-/** Images shown inside each service card on the homepage (back, front). */
-export const serviceShowcase: Record<ServiceKey, { back: string; front: string }> = {
-  brand: {
-    back: "/work/northerntech-solutions/logo-mark.jpg",
-    front: "/work/prime-phones/logo.jpg",
-  },
-  logo: {
-    back: "/work/northerntech-solutions/logo-mark.jpg",
-    front: "/work/prime-phones/logo-portrait.jpg",
-  },
-  web: {
-    back: "/work/bahrain-jazz-fest/home.jpg",
-    front: "/work/black-stripe-burgers/home.jpg",
-  },
-};
-
-export const liveProjects = projects.filter((p) => p.liveUrl);
-
-export function getProject(slug: string) {
-  return projects.find((p) => p.slug === slug);
-}
-
-export function projectsFor(key: ServiceKey) {
-  return projects.filter((p) => p.categories.includes(key));
-}

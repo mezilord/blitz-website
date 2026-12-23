@@ -2,6 +2,10 @@
   Blitz Creative — site styles.
   html carries the page colour; body stays transparent so the fixed WebGL canvas shows through.
 */
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 500; font-display:swap; src:url(/assets/fonts/inter-latin-ext.woff2) format("woff2"); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 500; font-display:swap; src:url(/assets/fonts/inter-latin.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:"Inter Tight"; font-style:normal; font-weight:400 600; font-display:swap; src:url(/assets/fonts/inter-tight-latin-ext.woff2) format("woff2"); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family:"Inter Tight"; font-style:normal; font-weight:400 600; font-display:swap; src:url(/assets/fonts/inter-tight-latin.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 :root { --bg:#f4f2ee; --ink:#161616; --muted:#66625c; --line:rgba(22,22,22,.12); --accent:#E65D24; --navy:#062a3a; }
 * { box-sizing:border-box; min-width:0; }
 html { background:var(--bg); scroll-behavior:smooth; }
@@ -95,6 +99,7 @@ html.drop-open .dcard:hover { transform:translateY(-6px); transition-delay:0s; b
 .dc-art::after { content:""; position:absolute; left:50%; bottom:6%; width:46%; height:9%; transform:translateX(-50%); border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.28), transparent); z-index:0; }
 .t-paper .dc-art::after, .t-stone .dc-art::after { background:radial-gradient(closest-side, rgba(35,30,27,.22), transparent); }
 .dc-art .pc { position:relative; z-index:1; height:98%; width:auto; max-width:none; margin-bottom:-2.5%; transition:transform .6s var(--drop-ease); transform-origin:50% 100%; }
+html:not(.menu-ready) .dc-art .pc { display:none; }   /* icons download once the page itself has loaded */
 .dcard:hover .dc-art .pc { transform:translateY(-4px) scale(1.04); }
 .drop-scrim { position:fixed; left:0; right:0; top:var(--drop); bottom:0; z-index:37; border:0; padding:0; background:transparent; cursor:n-resize; display:none; }
 html.drop-open .drop-scrim { display:block; }
